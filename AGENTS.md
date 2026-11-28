@@ -31,8 +31,18 @@ Live: <https://jhakemc.github.io/shotbyjhake/> (rebuilds in roughly 40–80 seco
 
 ### Photos
 The owner shoots and edits at full resolution and uploads the edited files.
-**Never downscale, re-compress or convert their photos.** Add lazy loading,
-`fetchpriority` and size hints instead.
+**Never downscale, re-compress or convert the originals in `images/`.**
+
+Pages download the small copies instead: `make_web_photos.py` writes 900px and
+1600px versions under `images/web/` (stripped of metadata, quality 84), and
+`app.js` points `srcset` at them so a phone fetches ~70 KB instead of 7 MB. The
+lightbox still opens the original. Run the script after adding photos (the GitHub
+Action does it on push too), and always regenerate rather than hand-editing
+`images/web/`.
+
+Other rules for photos: lazy loading, `decoding="async"`, `fetchpriority` on the
+first collage image, and both `srcset` widths must exist or the browser falls back
+to a full-size download.
 
 ### Highlights
 `images/highlights/` is the photo wall. `.github/highlights_manifest.py` writes

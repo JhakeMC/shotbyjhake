@@ -8,7 +8,22 @@
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const paras = t => [].concat(t || []).map(p => `<p>${esc(p)}</p>`).join("");
   const href = u => /^(https?:|mailto:|tel:|#)/.test(u) || u.includes(".html") ? u : u;
-  const pic = (i, g, fallback) => { const { src, alt } = norm(i); return `<button class="ph" data-g="${g}" data-src="${esc(src)}" aria-label="View photo larger"><img src="${esc(src)}" alt="${esc(alt || fallback || S.brand + " photo")}" loading="lazy" decoding="async" onerror="this.closest('.ph').hidden=true"></button>`; };
+  /* Photos are shown from the web copies make_web_photos.py writes (images/web/…):
+     900px or 1600px wide instead of the 7MB original. The browser downloads the
+     lightest one that still looks sharp here, and clicking still opens the original. */
+  const WEB_WIDTHS = [900, 1600];
+  const SIZES = {
+    wall: "(max-width:560px) 46vw, (max-width:1100px) 32vw, 24vw",
+    gallery: "(max-width:560px) 46vw, (max-width:900px) 46vw, 31vw",
+    feat: "(max-width:700px) 90vw, 45vw",
+    hero: "(max-width:700px) 60vw, 32vw"
+  };
+  const webCopy = (src, w) => /^images\//i.test(src) && !/^images\/web\//i.test(src)
+    ? src.replace(/^images\//i, "images/web/").replace(/(\.[a-z0-9]+)$/i, (dot, ext) => "-" + w + ext.toLowerCase())
+    : "";
+  const srcsetOf = src => { const small = webCopy(src, 900); return small ? `${small} 900w, ${webCopy(src, 1600)} 1600w` : ""; };
+  const imgAttrs = (src, sizes) => { const set = srcsetOf(src); return set ? ` srcset="${esc(set)}" sizes="${esc(sizes)}"` : ""; };
+  const pic = (i, g, fallback, sizes = SIZES.gallery) => { const { src, alt } = norm(i); return `<button class="ph" data-g="${g}" data-src="${esc(src)}" aria-label="View photo larger"><img src="${esc(src)}"${imgAttrs(src, sizes)} alt="${esc(alt || fallback || S.brand + " photo")}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`; };
   const gallery = (a, g, f) => (a && a.length) ? `<div class="masonry">${a.map(i => pic(i, g, f)).join("")}</div>` : "";
   const cover = it => norm((it.images && it.images[0]) || (it.sections && (it.sections.find(s => s.images && s.images[0]) || {}).images?.[0]) || "");
   const tel = String(S.phone || "").replace(/^0/, "+63");
@@ -20,7 +35,9 @@
   const pages = [["home", "Home", "index.html"], ["about", "About", "about.html"], ["projects", "Projects", "projects.html"], ["events", "Events", "events.html"], ["booking", "Booking", "booking.html"]];
   const nav = () => `<header class="nav"><div class="wrap"><a class="brand" href="index.html">${S.logo ? `<img class="logo" src="${esc(S.logo)}" alt="${esc(S.brand)}">` : esc(S.brand)}</a><button class="themeBtn" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.8 6.8 0 0 0 11.3 11.3Z"/></svg></button><nav aria-label="Main"><ul id="mainNav">${
     pages.map(([k, l, h]) => `<li><a href="${h}"${k === page ? ' aria-current="page"' : ""}>${l}</a></li>`).join("") +
-    custom.map(p => `<li><a href="page.html?p=${esc(p.slug)}"${page === "page" && cslug === p.slug ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("")}</ul></nav><button class="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button></div></header>`;
+    custom.map(p => `<li><a href="page.html?p=${esc(p.slug)}"${page === "page" && cslug === p.slug ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("")}</ul></nav><button class="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><svg class="grid" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3.1" y="3.1" width="7.8" height="7.8" rx="2.4"/><rect x="13.1" y="3.1" width="7.8" height="7.8" rx="2.4"/>
+      <rect x="3.1" y="13.1" width="7.8" height="7.8" rx="2.4"/><rect x="13.1" y="13.1" width="7.8" height="7.8" rx="2.4"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4"/></svg></button></div></header>`;
 
   const footer = () => `<footer class="foot"><div class="wrap">
     <h2>Need a photographer?</h2>
@@ -31,17 +48,17 @@
 
   const home = () => {
     const lp = newest(S.projects)[0], le = newest(S.events)[0];
-    const feat = (it, kind, h, cls) => it ? `<a class="feat ${cls}" href="${h}#${slug(it.title)}">${cover(it).src ? `<img src="${esc(cover(it).src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}<div><small>Latest ${kind}, ${fmt(it.date)}</small><h3>${esc(it.title)}</h3><p>${esc(it.subtitle || "")}</p></div></a>` : "";
+    const feat = (it, kind, h, cls) => it ? `<a class="feat ${cls}" href="${h}#${slug(it.title)}">${cover(it).src ? `<img src="${esc(cover(it).src)}"${imgAttrs(cover(it).src, SIZES.feat)} alt="" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">` : ""}<div><small>Latest ${kind}, ${fmt(it.date)}</small><h3>${esc(it.title)}</h3><p>${esc(it.subtitle || "")}</p></div></a>` : "";
     const run = [...S.roles, ...S.roles].map(r => `<span>${esc(r)}</span>`).join("");
     const hero = (S.hero && S.hero.length ? S.hero : S.highlights || []).slice(0, 3);
     return `<section class="hero"><div class="wrap">
       <div><h1>${esc(S.name)}</h1><p class="lede">${esc(S.tagline)}</p>
       <div class="roles">${S.roles.map(r => `<span>${esc(r)}</span>`).join("")}</div>
       <div class="btns">${(S.heroButtons || []).map(btn).join("")}</div></div>
-      ${hero.length ? `<div class="collage${hero.length < 2 ? " solo" : ""}" aria-hidden="true">${hero.map((s, i) => `<img class="c${i}" src="${esc(norm(s).src)}" alt="" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""} onerror="this.remove()">`).join("")}</div>` : ""}
+      ${hero.length ? `<div class="collage${hero.length < 2 ? " solo" : ""}" aria-hidden="true">${hero.map((s, i) => `<img class="c${i}" src="${esc(norm(s).src)}"${imgAttrs(norm(s).src, SIZES.hero)} alt="" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""} onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">`).join("")}</div>` : ""}
     </div></section>
     <div class="marquee" aria-hidden="true"><div>${run}${run}</div></div>
-    <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl")).join("")}</div></div></section>
+    <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl", "", SIZES.wall)).join("")}</div></div></section>
     ${lp || le ? `<section class="sec latest"><div class="wrap"><h2>Latest work</h2><div class="feats">${feat(lp, "project", "projects.html", "p")}${feat(le, "event", "events.html", "e")}</div></div></section>` : ""}`;
   };
 
@@ -178,7 +195,7 @@
         .then(list => {
           if (!Array.isArray(list) || !list.length) return;
           const items = list.map(e => typeof e === "string" ? { file: e } : (e || {}));
-          wall.innerHTML = items.filter(it => it.file).map(it => pic("images/highlights/" + it.file, "hl")).join("");
+          wall.innerHTML = items.filter(it => it.file).map(it => pic("images/highlights/" + it.file, "hl", "", SIZES.wall)).join("");
           [...wall.children].forEach((el, i) => {
             const it = items[i] || {};
             if (it.w > 0 && it.h > 0) el.dataset.ratio = (it.w / it.h).toFixed(4);

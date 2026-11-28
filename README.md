@@ -21,12 +21,24 @@ pip install pillow tkinterdnd2
 ```
 Pillow draws the photo previews, and tkinterdnd2 makes dropping files from Explorer work. Without tkinterdnd2 you can still add photos with the button.
 
+## Photo sizes: why it loads fast now
+Your photos are big: the 22 wall photos alone are 154 MB. Pages never download those unless you click one. `make_web_photos.py` writes two smaller versions of every photo into `images/web/` (900px and 1600px wide, quality 84), and the page tells each device to pick the lightest one that still looks sharp. On a phone the wall is now about **1.6 MB instead of 154 MB**, and the project galleries about 3 MB instead of 274 MB.
+
+Your originals in `images/highlights/`, `images/uploads/` and `images/old-site/` are never modified, and clicking a photo in the viewer still opens the full-resolution file.
+
+After adding photos, run it once (or let the GitHub Action do it on push):
+```
+pip install pillow
+python make_web_photos.py
+```
+Do not edit `images/web/` by hand: it is rebuilt from your originals.
+
 ## Highlights (the photo wall on the home page)
 The wall is the photos inside `images/highlights/`. `highlights.json` lists them in the order they appear, with each photo's pixel size so the wall can be laid out before the photos download. `.github/highlights_manifest.py` rebuilds that file, sorting by the newest date in each photo's metadata (the shot date, or the date the edited file was saved), so the newest is always first.
 
 To arrange the wall by hand, use the editor's **Highlights** tab: drag the tiles into the order you want and save. That order is stored in `images/highlights/layout.json`, and the script respects it. A photo that is not in that file yet still jumps to the top, newest first. The **Automatic (newest first)** button forgets the hand order and goes back to sorting by date.
 
-The GitHub Action in `.github/workflows/highlights.yml` re-runs the script whenever photos change and commits the new list.
+The GitHub Action in `.github/workflows/highlights.yml` re-runs the script whenever anything under `images/` changes, and commits both the new list and the new web-sized copies.
 
 ## Get your photos back from the old Google Site (run once)
 Double-click `import_old_site_photos.py`. It downloads the photos into `images/old-site/` and fills the home highlights, projects and events.

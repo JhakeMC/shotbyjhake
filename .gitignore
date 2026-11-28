@@ -3,3 +3,6 @@ content.backup.js
 # Python caches the editor creates next to ui_glass.py
 __pycache__/
 *.pyc
+
+# local Python environment used for the photo script
+.venv/

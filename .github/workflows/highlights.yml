@@ -1,31 +1,36 @@
-name: Highlights manifest
+name: Photos
 
-# Whenever photos change in images/highlights/, rebuild the list the site reads.
+# Whenever photos change, rebuild the highlights list the site reads, and the
+# web-sized copies the page downloads (images/web/). The originals stay as they are.
 on:
   push:
     paths:
-      - "images/highlights/**"
+      - "images/**"
 
 permissions:
   contents: write
 
 jobs:
-  manifest:
+  photos:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Install Pillow
+        run: python3 -m pip install --quiet --break-system-packages pillow
       - name: Rebuild highlights.json
         run: python3 .github/highlights_manifest.py
-      - name: Commit the new list
+      - name: Rebuild the web-sized copies
+        run: python3 make_web_photos.py
+      - name: Commit what changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add images/highlights/highlights.json
+          git add images/highlights/highlights.json images/web
           if git diff --cached --quiet; then
-            echo "No change to the highlights list."
+            echo "Nothing to update."
           else
-            git commit -m "Update highlights list [skip ci]"
+            git commit -m "Update highlights list and web-sized photos [skip ci]"
             git push
           fi
