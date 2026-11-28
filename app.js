@@ -171,14 +171,14 @@
     const layoutWall = () => {
       const items = wall ? [...wall.children] : [];
       if (!items.length || !items[0].dataset.ratio || !wall.clientWidth) return;
-      const gap = 14, minCol = 230, pad = 14;
+      const gap = wall.clientWidth < 520 ? 8 : 14, minCol = 230;
       const width = wall.clientWidth;
       const cols = width < 520 ? 2 : Math.max(1, Math.min(4, Math.floor((width + gap) / (minCol + gap))));
       const colW = (width - gap * (cols - 1)) / cols;
       const heights = new Array(cols).fill(0);
       items.forEach(el => {
         const ratio = Number(el.dataset.ratio) || 1;
-        const h = (colW - pad) / ratio + pad;
+        const h = colW / ratio;
         let target = 0;
         for (let k = 1; k < cols; k++) if (heights[k] < heights[target] - 0.5) target = k;
         el.style.width = colW + "px";

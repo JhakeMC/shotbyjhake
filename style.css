@@ -113,7 +113,8 @@ a{color:inherit}
 .wall.pins .ph{position:absolute;top:0;left:0;margin:0;will-change:transform}
 .wall.pins .ph img{height:100%;object-fit:cover}
 /* Pinterest-style tiles: the photo runs edge to edge, only its corners are rounded */
-.ph{display:block;width:100%;margin:0 0 1.1rem;border-radius:18px;break-inside:avoid;cursor:zoom-in;overflow:hidden;transition:transform .2s,box-shadow .2s}
+/* a <button>, so the browser's own border and padding must be cleared by hand */
+.ph{display:block;width:100%;margin:0 0 1.1rem;padding:0;border:0;background:none;border-radius:18px;break-inside:avoid;cursor:zoom-in;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .ph:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(124,58,237,.26)}
 .ph img{width:100%;height:auto;border-radius:18px}
 .ph[hidden]{display:none}
@@ -215,8 +216,9 @@ a{color:inherit}
   .btns{flex-direction:column;align-items:stretch}
   .btn{width:100%}
   .masonry{columns:2 130px;column-gap:.7rem}
-  .wall{grid-template-columns:repeat(2,1fr);gap:.7rem}
-  .ph{margin-bottom:.7rem;border-radius:16px}
+  /* Phones: the wall runs almost to the screen edge, with Pinterest-tight gaps */
+  .wall{grid-template-columns:repeat(2,1fr);gap:.5rem;margin-inline:-.4rem}
+  .ph{margin-bottom:.5rem;border-radius:16px}
   .ph img{border-radius:16px}
   .ph:hover{transform:none}
   .marquee span{font-size:1.15rem;padding-block:.5rem}
@@ -290,16 +292,17 @@ button.btn{cursor:pointer;font-family:inherit;font-size:1rem}
 }
 
 /* First-visit follow prompt */
-.promo{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:1.2rem;background:rgba(43,22,70,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .3s}
+.promo{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:1.2rem;background:rgba(43,22,70,.4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .3s}
 .promo.on{display:grid;opacity:1}
-.promoBox{position:relative;width:min(540px,100%);padding:2.6rem 2rem 2rem;border-radius:34px;background:var(--panel);border:1px solid var(--glass-line);box-shadow:0 24px 64px rgba(43,22,70,.4),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);text-align:center}
-.promoBox h2{font-size:clamp(1.8rem,4.6vw,2.7rem);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
+.promoBox{position:relative;width:min(540px,100%);padding:4rem 2rem 2rem;border-radius:34px;background:var(--panel);border:1px solid var(--glass-line);box-shadow:0 24px 64px rgba(43,22,70,.4),inset 0 1px 0 rgba(255,255,255,.9);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);text-align:center}
+.promoBox h2{padding-inline:.5rem;font-size:clamp(1.8rem,4.6vw,2.7rem);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
 .promoBox p{margin-top:.85rem;color:var(--muted);max-width:34ch;margin-inline:auto}
 .promoBox .btns{justify-content:center;margin-top:1.7rem}
 .promoX{position:absolute;top:.75rem;right:.75rem;width:44px;height:44px;border:1px solid var(--glass-line);border-radius:50%;background:var(--surface-2);color:var(--ink);font-size:1.1rem;line-height:1;cursor:pointer;box-shadow:var(--shadow);transition:background .2s,transform .15s}
 .promoX:hover{background:#fff;transform:rotate(90deg)}
 @media (max-width:560px){
-  .promoBox{padding:2.2rem 1.2rem 1.5rem;border-radius:28px}
+  .promoBox{padding:3.8rem 1.2rem 1.5rem;border-radius:28px}
+  .promoBox h2{font-size:clamp(1.6rem,6.4vw,1.9rem)}
   .promoX{top:.55rem;right:.55rem}
 }
 
