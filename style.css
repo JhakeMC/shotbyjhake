@@ -322,5 +322,17 @@ html[data-theme="dark"] .cal .d.booked{background:repeating-linear-gradient(135d
 html[data-theme="dark"] .legend i.bk{background:repeating-linear-gradient(135deg,rgba(237,32,36,.32) 0 5px,rgba(255,255,255,.08) 5px 10px)}
 html[data-theme="dark"] .foot .btn,html[data-theme="dark"] .foot .btn.alt{background:rgba(255,255,255,.92);color:#2b1646}
 html[data-theme="dark"] .promoX:hover,html[data-theme="dark"] .menuBtn:hover,html[data-theme="dark"] .calnav button:hover{background:rgba(255,255,255,.2)}
+/* Scroll motion (switched on by app.js only when the device allows it). Depth comes
+   from transforms alone, which the GPU can animate without repainting the page. */
+.c0{--d:.55} .c1{--d:1} .c2{--d:1.5}
+.motion .ph{transition:box-shadow .2s}
+.motion [data-rv]{transform:perspective(1200px) translate3d(0,30px,0) rotateX(4deg);opacity:0}
+.motion [data-rv].in{animation:rv .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rv{from{transform:perspective(1200px) translate3d(0,30px,0) rotateX(4deg);opacity:0}to{transform:none;opacity:1}}
+.motion .collage img{transform:perspective(1000px) translate3d(0,calc(var(--py,0px) * var(--d,1)),calc(var(--pz,0px) * var(--d,1))) rotateX(var(--prx,0deg)) rotate(var(--r));transition:none}
+.motion .collage img:hover{transform:perspective(1000px) translate3d(0,calc(var(--py,0px) * var(--d,1)),calc(var(--pz,0px) * var(--d,1))) rotate(0) scale(1.03)}
+.motion .nav .wrap{transition:box-shadow .35s,background .35s}
+.motion .nav.scrolled .wrap{box-shadow:0 14px 38px rgba(124,58,237,.26),0 2px 8px rgba(237,32,36,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+
 /* Browsers without backdrop blur get an opaque card, so keep it dark too */
 html[data-theme="dark"] .glass,html[data-theme="dark"] .nav .wrap,html[data-theme="dark"] .marquee,html[data-theme="dark"] .feat,html[data-theme="dark"] .story .wrap,html[data-theme="dark"] .aboutTop .wrap,html[data-theme="dark"] .two>div{background:var(--glass)}

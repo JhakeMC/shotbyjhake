@@ -183,7 +183,9 @@
         for (let k = 1; k < cols; k++) if (heights[k] < heights[target] - 0.5) target = k;
         el.style.width = colW + "px";
         el.style.height = h + "px";
-        el.style.transform = `translate(${target * (colW + gap)}px, ${heights[target]}px)`;
+        /* The spot in the column is kept, so the scroll motion can build on top of it */
+        el._bx = target * (colW + gap); el._by = heights[target];
+        el.style.transform = `translate3d(${el._bx}px, ${el._by}px, 0)`;
         heights[target] += h + gap;
       });
       wall.style.height = (Math.max(...heights) - gap) + "px";
@@ -256,6 +258,119 @@
     document.addEventListener("keydown", e => { if (e.key === "Escape" && p.isConnected) closePrompt(); });
     document.body.append(p);
     requestAnimationFrame(() => { p.classList.add("on"); document.body.classList.add("noscroll"); p.querySelector(".promoX").focus(); });
+  }
+
+  /* Scroll motion: photos tip through a little depth as they arrive, panels ease
+     in once, and the hero collage drifts at its own pace. Every change is a
+     transform, so the browser hands the work to the compositor; one rAF loop
+     drives the photos and stops the moment the page settles. Nothing is
+     downloaded for it, nothing is measured before paint, and it is skipped for
+     reduced motion. */
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!quiet.matches && "IntersectionObserver" in window && "requestAnimationFrame" in window) {
+    const doc = document.documentElement;
+    doc.classList.add("motion");
+    const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+    const easeOut = t => 1 - (1 - t) * (1 - t) * (1 - t);
+    const phone = matchMedia("(max-width:560px)").matches;
+    const hero = document.querySelector(".hero");
+    const heroText = hero && hero.querySelector(".wrap > div");
+    const collage = hero && hero.querySelector(".collage");
+
+    /* Panels and headings rise once through CSS, so the glass panes never
+       re-sample the page behind them frame after frame. */
+    const PANELS = ".story .wrap, .feat, .aboutTop .wrap, .two>div, .form, .talk, .calbox, .foot .wrap, .part, .blocks>*, .sec>.wrap>h2";
+    const comes = new IntersectionObserver(rows => rows.forEach(r => {
+      if (!r.isIntersecting) return;
+      r.target.classList.add("in");
+      comes.unobserve(r.target);
+    }), { rootMargin: "0px 0px -6% 0px" });
+    const armPanels = () => document.querySelectorAll(PANELS).forEach(el => {
+      if (el.hasAttribute("data-rv") || el.classList.contains("in")) return;
+      /* Anything already on screen when the page opens must not move */
+      if (el.getBoundingClientRect().top < innerHeight * .92) { el.classList.add("in"); return; }
+      el.setAttribute("data-rv", "");
+      comes.observe(el);
+    });
+
+    /* Photos keep a live 3D drift: they are plain images, so moving them costs
+       the compositor only. */
+    const parts = new Map();
+    const all = [];
+    let raf = 0, sy = scrollY;
+
+    const io = new IntersectionObserver(rows => {
+      rows.forEach(r => {
+        const m = parts.get(r.target);
+        if (!m) return;
+        m.on = r.isIntersecting;
+        r.target.style.willChange = r.isIntersecting ? "transform" : "";
+      });
+      kick();
+    }, { rootMargin: "25% 0px 25% 0px" });
+
+    const watch = el => {
+      if (!el || parts.has(el)) return;
+      const m = { el, p: null, l: null, op: 1, on: true, dir: all.length % 2 ? 1 : -1 };
+      parts.set(el, m); all.push(m); io.observe(el);
+    };
+    const scanPhotos = () => document.querySelectorAll(".wall.pins .ph, .masonry .ph").forEach(watch);
+
+    const kick = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); };
+
+    const frame = () => {
+      raf = 0;
+      const h = innerHeight;
+      sy += (scrollY - sy) * .22;
+      let moving = Math.abs(scrollY - sy) > .4;
+
+      /* Read every box first, then write, so the page lays out once per frame */
+      const seen = [];
+      all.forEach(m => { if (m.on) seen.push([m, m.el.getBoundingClientRect()]); });
+      for (let i = 0; i < seen.length; i++) {
+        const m = seen[i][0], r = seen[i][1], el = m.el;
+        const e = easeOut(clamp01((h - r.top) / (h * .42)));
+        const l = easeOut(clamp01((r.bottom - h * .08) / (h * .6)));
+        if (m.p === null) { m.p = e; m.l = l; }
+        else { m.p += (e - m.p) * .2; m.l += (l - m.l) * .2; }
+        if (Math.abs(e - m.p) > .002 || Math.abs(l - m.l) > .002) moving = true;
+        const p = m.p, out = m.l;
+        /* How far the tile is from the middle of the screen: photos above tip
+           away, photos below lean towards you, so the wall reads as a shallow
+           curved surface rather than a flat sheet. */
+        const lean = ((r.top + r.height / 2 - h / 2) / h) * 5.2;
+        const y = (1 - p) * 48 - (1 - out) * 22;
+        const cap = (v, max) => v < -max ? -max : v > max ? max : v;
+        const rx = cap((lean + (1 - p) * 8 - (1 - out) * 6) * (phone ? .82 : 1), 8);
+        const ry = cap(m.dir * ((1 - p) * 3.4 - (1 - out) * 2.2 + Math.abs(lean) * .45) * (phone ? .6 : 1), 5);
+        const sc = 1 - (1 - p) * .03 - (1 - out) * .015 - Math.abs(lean) * .004;
+        el.style.transform = `translate3d(${(el._bx || 0).toFixed(2)}px, ${((el._by || 0) + y).toFixed(2)}px, 0) perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        const op = .35 + .65 * p;
+        if (Math.abs(op - m.op) > .004) { m.op = op; el.style.opacity = op > .999 ? "" : op.toFixed(3); }
+      }
+
+      /* The hero: the collage recedes and its cards separate, the name slides under it */
+      if (collage && hero) {
+        const s = Math.min(sy, hero.offsetHeight || 0);
+        collage.style.setProperty("--py", (-s * .05).toFixed(2) + "px");
+        collage.style.setProperty("--pz", Math.max(-140, -s * .08).toFixed(2) + "px");
+        collage.style.setProperty("--prx", (-s / 95).toFixed(3) + "deg");
+        if (heroText) heroText.style.transform = s > 1 ? `translate3d(0, ${(s * .06).toFixed(2)}px, 0)` : "";
+      }
+
+      if (moving) kick();
+    };
+
+    armPanels(); scanPhotos(); frame();
+
+    addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", () => { armPanels(); scanPhotos(); kick(); }, { passive: true });
+    new MutationObserver(() => { armPanels(); scanPhotos(); kick(); }).observe(document.body, { childList: true, subtree: true });
+
+    /* The glass bar settles a little tighter once the page is moving */
+    const navBar = document.querySelector(".nav");
+    const navState = () => navBar && navBar.classList.toggle("scrolled", scrollY > 24);
+    addEventListener("scroll", navState, { passive: true }); navState();
   }
 
   if (location.hash) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) setTimeout(() => t.scrollIntoView(), 50); }
