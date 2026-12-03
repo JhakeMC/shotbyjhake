@@ -26,8 +26,8 @@ PAGES = {
         "eyebrow": "Portrait · Event · Street",
         "title": "Jhake\nTogonon",
         "sub": "Capturing moments. Telling stories.",
-        "photo": "images/highlights/1000050170.jpg",
-        "shape": "print", "size": (330, 430), "angle": -5, "focus": (0.52, 0.34),
+        "photo": "images/profile.png",
+        "shape": "circle", "diameter": 400,
     },
     "about": {
         "eyebrow": "About me",
