@@ -117,14 +117,55 @@ def stamp(name):
         return ""
 
 
-def size(name):
-    """Pixel width and height, straight from the file header."""
+def orientation(name):
+    """The EXIF Orientation tag (1 when absent): 6 and 8 turn a photo sideways."""
     path = os.path.join(FOLDER, name)
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read(4_000_000)
+    except OSError:
+        return 1
+    i = 2
+    while i < len(data) - 4:
+        if data[i] != 0xFF:
+            i += 1
+            continue
+        marker = data[i + 1]
+        if marker == 0x01 or 0xD0 <= marker <= 0xD8:
+            i += 2
+            continue
+        if marker in (0xDA, 0xD9):
+            break
+        length = int.from_bytes(data[i + 2:i + 4], "big")
+        if marker == 0xE1 and data[i + 4:i + 10] == b"Exif\x00\x00":
+            tiff = data[i + 10:i + 2 + length]
+            order = {b"II": "little", b"MM": "big"}.get(tiff[:2])
+            if not order or len(tiff) < 8:
+                return 1
+            main = int.from_bytes(tiff[4:8], order)
+            if main <= 0 or main + 2 > len(tiff):
+                return 1
+            for k in range(int.from_bytes(tiff[main:main + 2], order)):
+                at = main + 2 + k * 12
+                if at + 12 > len(tiff):
+                    break
+                if int.from_bytes(tiff[at:at + 2], order) == 0x0112:
+                    return int.from_bytes(tiff[at + 8:at + 10], order)
+            return 1
+        i += 2 + length
+    return 1
+
+
+def size(name):
+    """Pixel width and height, straight from the file header, as the photo is shown."""
+    path = os.path.join(FOLDER, name)
+    width = height = 0
     try:
         with open(path, "rb") as fh:
             head = fh.read(26)
             if head[:8] == b"\x89PNG\r\n\x1a\n":
-                return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+                width, height = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+                return width, height
             if head[:2] != b"\xff\xd8":
                 return 0, 0
             fh.seek(2)
@@ -146,10 +187,14 @@ def size(name):
                 length = int.from_bytes(fh.read(2), "big")
                 if 0xC0 <= code <= 0xCF and code not in (0xC4, 0xC8, 0xCC):
                     data = fh.read(5)
-                    return int.from_bytes(data[3:5], "big"), int.from_bytes(data[1:3], "big")
+                    width, height = int.from_bytes(data[3:5], "big"), int.from_bytes(data[1:3], "big")
+                    break
                 fh.seek(length - 2, 1)
     except OSError:
         return 0, 0
+    if orientation(name) in (5, 6, 7, 8):
+        width, height = height, width
+    return width, height
 
 
 def arranged():
