@@ -55,12 +55,13 @@
     const feat = (it, kind, h, cls) => it ? `<a class="feat ${cls}" href="${h}#${slug(it.title)}">${cover(it).src ? `<img src="${esc(cover(it).src)}"${imgAttrs(cover(it).src, SIZES.feat)} alt="" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">` : ""}<div><small>Latest ${kind}, ${fmt(it.date)}</small><h3>${esc(it.title)}</h3><p>${esc(it.subtitle || "")}</p></div></a>` : "";
     const run = [...S.roles, ...S.roles].map(r => `<span>${esc(r)}</span>`).join("");
     const hero = (S.hero && S.hero.length ? S.hero : S.highlights || []).slice(0, 3);
-    return `<section class="hero"><div class="wrap">
+    const heroBg = hero.length ? esc(norm(hero[0]).src) : "";
+    return `<section class="hero"${heroBg ? ` style="--hero-img:url('${heroBg}')"` : ""}>
+      <div class="wrap">
       <div><h1>${esc(S.name)}</h1><p class="lede">${esc(S.tagline)}</p>
       <div class="roles">${S.roles.map(r => `<span>${esc(r)}</span>`).join("")}</div>
       <div class="btns">${(S.heroButtons || []).map(btn).join("")}</div></div>
-      ${hero.length ? `<div class="collage${hero.length < 2 ? " solo" : ""}" aria-hidden="true">${hero.map((s, i) => `<img class="c${i}" src="${esc(norm(s).src)}"${imgAttrs(norm(s).src, SIZES.hero)} alt="" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""} onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">`).join("")}</div>` : ""}
-    </div></section>
+      </div></section>
     <div class="marquee" aria-hidden="true"><div>${run}${run}</div></div>
     <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl", "", SIZES.wall)).join("")}</div></div></section>
     ${lp || le ? `<section class="sec latest"><div class="wrap"><h2>Latest work</h2><div class="feats">${feat(lp, "project", "projects.html", "p")}${feat(le, "event", "events.html", "e")}</div></div></section>` : ""}`;
