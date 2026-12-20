@@ -219,10 +219,10 @@
   /* Photo viewer: click or tap a photo; arrows, keys or swipe to move */
   const lb = document.createElement("div");
   lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photo viewer");
-  lb.innerHTML = '<button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button>';
+  lb.innerHTML = '<button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button><span class="lb-counter" aria-live="polite"></span>';
   document.body.append(lb);
   let set = [], cur = 0, x0 = null;
-  const show = n => { cur = (n + set.length) % set.length; lb.querySelector("img").src = set[cur].dataset.src; };
+  const show = n => { cur = (n + set.length) % set.length; lb.querySelector("img").src = set[cur].dataset.src; const c = lb.querySelector(".lb-counter"); if (c) c.textContent = (cur + 1) + " / " + set.length; };
   const close = () => { lb.classList.remove("on"); document.body.classList.remove("noscroll"); };
   document.addEventListener("click", e => {
     const b = e.target.closest(".ph");

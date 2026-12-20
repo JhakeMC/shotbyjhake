@@ -122,15 +122,15 @@ a{color:inherit}
 .wall.pins .ph img{height:100%;object-fit:cover}
 /* Pinterest-style tiles: the photo runs edge to edge, only its corners are rounded */
 /* a <button>, so the browser's own border and padding must be cleared by hand */
-.ph{display:block;width:100%;margin:0 0 1.1rem;padding:0;border:0;background:none;border-radius:18px;break-inside:avoid;cursor:zoom-in;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.ph:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(124,58,237,.26)}
-.ph img{width:100%;height:auto;border-radius:18px}
+.ph{display:block;width:100%;margin:0 0 1.1rem;padding:0;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);border-radius:22px;break-inside:avoid;cursor:zoom-in;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.18);transition:transform .2s,box-shadow .2s}
+.ph:hover{transform:scale(1.02);box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.ph img{width:100%;height:auto;border-radius:21px}
 .ph[hidden]{display:none}
 
 /* Latest work */
 .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.6rem;margin-top:1.8rem}
-.feat{display:flex;flex-direction:column;border-radius:28px;overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
-.feat:hover{transform:translateY(-4px)}
+.feat{display:flex;flex-direction:column;border-radius:28px;overflow:hidden;text-decoration:none;border:1px solid var(--glass-line);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.feat:hover{transform:scale(1.02);box-shadow:0 16px 40px rgba(0,0,0,.22)}
 .feat img{width:100%;aspect-ratio:16/10;object-fit:cover}
 .feat div{padding:1.2rem 1.5rem 1.6rem}
 .feat h3{font-size:1.7rem;margin:.4rem 0 .5rem}
@@ -159,7 +159,7 @@ a{color:inherit}
 .phead h1{font-size:clamp(3.6rem,12vw,9rem);line-height:.95;padding-bottom:.08em}
 .phead p{font:600 1.4rem/1.35 "Bricolage Grotesque",sans-serif;margin-top:.8rem;max-width:36ch;color:var(--muted)}
 .story{padding:1.1rem 0}
-.story .wrap{padding:2.6rem;border-radius:36px;background-image:linear-gradient(135deg,var(--tint,rgba(255,255,255,.0)),rgba(255,255,255,0) 70%)}
+.story .wrap{padding:2.6rem;border-radius:32px;background-image:linear-gradient(135deg,var(--tint,rgba(255,255,255,.0)),rgba(255,255,255,0) 70%)}
 .b-red{--tint:rgba(237,32,36,.2)}
 .b-violet{--tint:rgba(124,58,237,.22)}
 .b-rose{--tint:rgba(255,92,138,.24)}
@@ -169,13 +169,13 @@ a{color:inherit}
 .story .sub{font:600 1.35rem/1.35 "Bricolage Grotesque",sans-serif;max-width:42ch;margin:.9rem 0 1.2rem;color:var(--violet)}
 .story .body,.blocks .body{max-width:62ch}
 .story .body p,.blocks .body p{margin-bottom:.9rem}
-.part{margin-top:3rem}
+.part{margin-top:3rem;padding:1.6rem 1.8rem;border-radius:24px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.18)}
 .part h3{font-size:clamp(1.6rem,3.4vw,2.3rem);max-width:26ch;margin-bottom:.8rem;color:var(--red-d)}
 .blocks>*+*{margin-top:1.6rem}
 
 /* Footer */
 .foot{padding:3rem 0 calc(1.5rem + env(safe-area-inset-bottom))}
-.foot .wrap{padding:3rem 2.6rem 2rem;border-radius:36px;color:#fff;background:linear-gradient(135deg,rgba(214,20,31,.92),rgba(124,58,237,.9));border-color:rgba(255,255,255,.5)}
+.foot .wrap{padding:3rem 2.6rem 2rem;border-radius:32px;color:#fff;background:linear-gradient(135deg,rgba(237,32,36,.18),rgba(124,58,237,.18));border:1px solid rgba(255,255,255,.2);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.18);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
 .foot h2{font-size:clamp(2.4rem,7vw,5rem);background:none;color:#fff;-webkit-background-clip:border-box;background-clip:border-box}
 .foot .mail{display:inline-block;margin-top:1.1rem;font:800 clamp(1.3rem,4vw,2.5rem) "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere}
 .foot .meta{margin-top:.4rem;font-weight:600}
@@ -183,10 +183,11 @@ a{color:inherit}
 .foot small{display:block;margin-top:2.4rem;opacity:.85}
 
 /* Photo viewer */
-.lb{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:1rem;background:rgba(43,22,70,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lb{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:1rem;background:rgba(11,13,16,.72);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
 .lb.on{display:grid}
-.lb img{max-width:min(94vw,1200px);max-height:88vh;border:6px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.lb button{position:absolute;width:3rem;height:3rem;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:var(--surface);color:var(--ink);font-size:1.4rem;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lb img{max-width:min(94vw,1200px);max-height:88vh;border:1px solid rgba(255,255,255,.25);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.lb .lb-counter{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;padding:.3rem .6rem;border-radius:999px;font-size:.75rem;font-weight:700}
+.lb button{position:absolute;width:3rem;height:3rem;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .lb .x{top:calc(1rem + env(safe-area-inset-top));right:1rem}
 .lb .p{left:1rem;top:50%}
 .lb .n{right:1rem;top:50%}
@@ -226,8 +227,8 @@ a{color:inherit}
   .masonry{columns:2 130px;column-gap:.7rem}
   /* Phones: the wall runs almost to the screen edge, with Pinterest-tight gaps */
   .wall{grid-template-columns:repeat(2,1fr);gap:.5rem;margin-inline:-.4rem}
-  .ph{margin-bottom:.5rem;border-radius:16px}
-  .ph img{border-radius:16px}
+  .ph{margin-bottom:.5rem;border-radius:18px}
+  .ph img{border-radius:17px}
   .ph:hover{transform:none}
   .marquee span{font-size:1.15rem;padding-block:.5rem}
   .story .wrap{padding:1.6rem 1.15rem;border-radius:28px}
@@ -244,7 +245,7 @@ a{color:inherit}
 }
 
 /* Booking form */
-.form{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.4rem;padding:2.4rem;border-radius:36px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 1.4rem;padding:2.4rem;border-radius:32px}
 .form .full{grid-column:1/-1}
 .form label{display:block;font-weight:700;font-size:.95rem;margin-bottom:.35rem}
 .form label span{color:var(--red-d)}
@@ -263,14 +264,14 @@ button.btn{cursor:pointer;font-family:inherit;font-size:1rem}
 .done .btns{margin-top:1.2rem}
 .hint{margin-top:1.4rem;color:var(--muted);font-size:.95rem;max-width:60ch}
 /* Other ways to book */
-.talk{padding:2.6rem 2rem;border-radius:36px;text-align:center}
+.talk{padding:2.6rem 2rem;border-radius:32px;text-align:center}
 .talk h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
 .talk p{margin-top:.7rem;max-width:46ch;margin-inline:auto;color:var(--muted)}
 .talk .btns{justify-content:center}
 @media (max-width:560px){ .talk{padding:1.8rem 1.2rem;border-radius:28px} }
 
 /* Availability calendar */
-.calbox{padding:2.4rem;border-radius:36px}
+.calbox{padding:2.4rem;border-radius:32px}
 .calhead{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .calhead h2{font-size:clamp(1.7rem,3.4vw,2.4rem)}
 .calmonth{margin-top:.45rem;font-weight:700;color:var(--violet)}
