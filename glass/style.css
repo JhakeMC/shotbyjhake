@@ -1,24 +1,28 @@
-/* Glassmorphism theme. Change the colours here and the whole site follows. */
+/* Liquid Glass theme (draft). Dark minimal base with teal/amber accents. */
 :root{
-  --red:#ed2024; --red-d:#c9141c; --violet:#7c3aed; --rose:#ff5c8a; --lilac:#b79cff;
-  --ink:#2b1646; --muted:#6a5784;
-  --glass:rgba(255,255,255,.42); --glass-line:rgba(255,255,255,.72);
-  --shadow:0 10px 36px rgba(124,58,237,.16),0 2px 8px rgba(237,32,36,.08);
+  --red:#ed2024; --red-d:#c9141c;
+  --teal:#14b8a6; --amber:#f59e0b; --gold:#c9a96e;
+  --violet:#7c3aed; --rose:#ff5c8a; --lilac:#b79cff;
+  --ink:#1a1a2e; --muted:#6b6b7b;
+  --glass:rgba(255,255,255,.45); --glass-line:rgba(255,255,255,.6);
+  --shadow:0 8px 32px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.04);
   --grad:linear-gradient(110deg,var(--red) 0%,#d6249f 55%,var(--violet) 100%);
   --surface:rgba(255,255,255,.55); --surface-2:rgba(255,255,255,.72); --panel:rgba(255,255,255,.88); --field:rgba(255,255,255,.72);
-  --page-bg:#fbeef9;
-  --glow-a:rgba(237,32,36,.42); --glow-b:rgba(124,58,237,.46); --glow-c:rgba(255,92,138,.38); --glow-d:rgba(167,139,250,.5);
-  --page-base:linear-gradient(160deg,#fff2f3,#f2eaff);
+  --page-bg:#f4f4f8;
+  --glow-a:rgba(20,184,166,.12); --glow-b:rgba(124,58,237,.14); --glow-c:rgba(255,92,138,.1); --glow-d:rgba(167,139,250,.12);
+  --page-base:linear-gradient(160deg,#f8f8fc,#f0f0f6);
+  --tint:rgba(255,255,255,0);
 }
-/* Dark mode: same layout, same accents, deeper surfaces */
+/* Dark mode: dark minimal base, teal/amber accents, deep glass */
 html[data-theme="dark"]{
-  --ink:#f3ecff; --muted:#b9a9d6;
-  --glass:rgba(30,20,52,.55); --glass-line:rgba(255,255,255,.14);
-  --shadow:0 12px 34px rgba(5,2,14,.6),0 2px 8px rgba(0,0,0,.4);
-  --surface:rgba(255,255,255,.07); --surface-2:rgba(255,255,255,.12); --panel:rgba(26,17,45,.94); --field:rgba(10,6,22,.6);
-  --page-bg:#0d0718;
-  --glow-a:rgba(237,32,36,.26); --glow-b:rgba(124,58,237,.36); --glow-c:rgba(255,92,138,.18); --glow-d:rgba(167,139,250,.22);
-  --page-base:linear-gradient(160deg,#140b26,#1d1236);
+  --ink:#e8e8ec; --muted:#9a9aa8;
+  --glass:rgba(255,255,255,.08); --glass-line:rgba(255,255,255,.2);
+  --shadow:0 12px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3);
+  --surface:rgba(255,255,255,.06); --surface-2:rgba(255,255,255,.1); --panel:rgba(15,15,20,.92); --field:rgba(15,15,20,.6);
+  --page-bg:#0b0d10;
+  --glow-a:rgba(20,184,166,.15); --glow-b:rgba(245,158,11,.12); --glow-c:rgba(201,169,110,.1); --glow-d:rgba(20,184,166,.08);
+  --page-base:linear-gradient(160deg,#0b0d10,#111318);
+  --tint:rgba(255,255,255,0);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0}
@@ -33,7 +37,7 @@ body::before{content:"";position:fixed;inset:-14vmax;z-index:-1;background:
   animation:bgdrift 90s ease-in-out infinite alternate}
 /* Transform only, so the browser moves one ready-made layer instead of repainting. */
 @keyframes bgdrift{from{transform:translate3d(-1.5%,-1%,0) scale(1.02)}to{transform:translate3d(1.5%,1%,0) scale(1.06)}}
-h1,h2,h3{font-family:"Bricolage Grotesque","Figtree",sans-serif;line-height:1;letter-spacing:-.03em;font-weight:800}
+h1,h2,h3{font-family:"Bricolage Grotesque","Figtree",sans-serif;line-height:1;letter-spacing:-.02em;font-weight:600}
 h2{font-size:clamp(2.1rem,5vw,3.4rem)}
 img{display:block;max-width:100%}
 a{color:inherit}
@@ -43,10 +47,11 @@ a{color:inherit}
 
 /* Glass surfaces */
 .glass,.nav .wrap,.marquee,.feat,.story .wrap,.aboutTop .wrap,.two>div,.foot .wrap{
-  background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.8);
-  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
+  background:var(--glass);border:1px solid var(--glass-line);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.25);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .glass,.nav .wrap,.marquee,.feat,.story .wrap,.aboutTop .wrap,.two>div{background:rgba(255,255,255,.88)}}
+  .glass,.nav .wrap,.marquee,.feat,.story .wrap,.aboutTop .wrap,.two>div{background:rgba(255,255,255,.88);border-color:rgba(0,0,0,.08)}}
 
 /* Navigation: floating glass bar */
 .nav{position:sticky;top:0;z-index:20;padding:calc(.7rem + env(safe-area-inset-top)) 0 .3rem}
