@@ -27,8 +27,8 @@
   };
   const srcsetOf = src => { const small = webCopy(src, 900); return small ? `${small} 900w, ${webCopy(src, 1600)} 1600w` : ""; };
   const imgAttrs = (src, sizes) => { const set = srcsetOf(src); return set ? ` srcset="${esc(set)}" sizes="${esc(sizes)}"` : ""; };
-  const pic = (i, g, fallback, sizes = SIZES.gallery) => { const { src, alt } = norm(i); return `<button class="ph" data-g="${g}" data-src="${esc(src)}" aria-label="View photo larger"><img src="${esc(src)}"${imgAttrs(src, sizes)} alt="${esc(alt || fallback || S.brand + " photo")}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`; };
-  const gallery = (a, g, f) => (a && a.length) ? `<div class="masonry">${a.map(i => pic(i, g, f)).join("")}</div>` : "";
+  const pic = (i, g, fallback, sizes = SIZES.gallery, meta = null) => { const { src, alt } = norm(i); const metaAttr = meta ? ` data-meta="${esc(JSON.stringify(meta))}"` : ""; return `<button class="ph" data-g="${g}" data-src="${esc(src)}"${metaAttr} aria-label="View photo larger"><img src="${esc(src)}"${imgAttrs(src, sizes)} alt="${esc(alt || fallback || S.brand + " photo")}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`; };
+  const gallery = (a, g, f, meta) => (a && a.length) ? `<div class="masonry">${a.map(i => pic(i, g, f, meta)).join("")}</div>` : "";
   const cover = it => norm((it.images && it.images[0]) || (it.sections && (it.sections.find(s => s.images && s.images[0]) || {}).images?.[0]) || "");
   const tel = String(S.phone || "").replace(/^0/, "+63");
   const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "";
@@ -81,8 +81,8 @@
       list.map((it, i) => { const g = kind + i;
         return `<section class="story b-${c[i % c.length]}" id="${slug(it.title)}"><div class="wrap">
         <time>${fmt(it.date)}</time><h2>${esc(it.title)}</h2>${it.subtitle ? `<p class="sub">${esc(it.subtitle)}</p>` : ""}
-        <div class="body">${paras(it.text)}</div>${gallery(it.images, g, it.title)}
-        ${(it.sections || []).map(s => `<div class="part"><h3>${esc(s.title)}</h3><div class="body">${paras(s.text)}</div>${gallery(s.images, g, s.title)}</div>`).join("")}
+        <div class="body">${paras(it.text)}</div>${gallery(it.images, g, it.title, it.title ? { title: it.title, date: it.date || "" } : null)}
+        ${(it.sections || []).map(s => `<div class="part"><h3>${esc(s.title)}</h3><div class="body">${paras(s.text)}</div>${gallery(s.images, g, s.title, s.title ? { title: s.title, date: s.date || "" } : null)}</div>`).join("")}
         ${it.link ? `<div class="btns"><a class="btn ghost" href="${esc(href(it.link))}"${ext(it.link)}>${esc(it.linkLabel || "View more")}</a></div>` : ""}
         </div></section>`; }).join("");
   };
@@ -202,7 +202,7 @@
         .then(list => {
           if (!Array.isArray(list) || !list.length) return;
           const items = list.map(e => typeof e === "string" ? { file: e } : (e || {}));
-          wall.innerHTML = items.filter(it => it.file).map(it => pic("images/highlights/" + it.file, "hl", "", SIZES.wall)).join("");
+          wall.innerHTML = items.filter(it => it.file).map(it => pic("images/highlights/" + it.file, "hl", "", SIZES.wall, it.date ? { date: it.date, title: it.title || "" } : (it.title ? { title: it.title } : null))).join("");
           [...wall.children].forEach((el, i) => {
             const it = items[i] || {};
             if (it.w > 0 && it.h > 0) el.dataset.ratio = (it.w / it.h).toFixed(4);
@@ -219,10 +219,37 @@
   /* Photo viewer: click or tap a photo; arrows, keys or swipe to move */
   const lb = document.createElement("div");
   lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photo viewer");
-  lb.innerHTML = '<button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button><span class="lb-counter" aria-live="polite"></span>';
+  lb.innerHTML = '<button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button><span class="lb-counter" aria-live="polite"></span><div class="lb-info" hidden></div>';
+  // Loupe lens: circular magnifier following pointer (desktop only)
+  const loupe = document.createElement("div");
+  loupe.className = "loupe";
+  lb.style.position = "relative";
+  lb.append(loupe);
   document.body.append(lb);
   let set = [], cur = 0, x0 = null;
-  const show = n => { cur = (n + set.length) % set.length; lb.querySelector("img").src = set[cur].dataset.src; const c = lb.querySelector(".lb-counter"); if (c) c.textContent = (cur + 1) + " / " + set.length; };
+  const show = n => {
+    cur = (n + set.length) % set.length;
+    const btn = set[cur];
+    const img = lb.querySelector("img");
+    img.src = btn.dataset.src;
+    const c = lb.querySelector(".lb-counter");
+    if (c) c.textContent = (cur + 1) + " / " + set.length;
+    // Info card: show date + title + optional meta when available
+    const info = lb.querySelector(".lb-info");
+    if (info) {
+      const meta = btn.dataset.meta ? JSON.parse(btn.dataset.meta) : {};
+      const lines = [];
+      if (meta.date) lines.push(`<span class="lb-info-date">${esc(fmt(meta.date))}</span>`);
+      if (meta.title) lines.push(`<span class="lb-info-title">${esc(meta.title)}</span>`);
+      if (meta.cam) lines.push(`<span>${esc(meta.cam)}${meta.lens ? " · " + esc(meta.lens) : ""}</span>`);
+      if (meta.f) lines.push(`<span>f/${esc(meta.f)}</span>`);
+      if (meta.shutter) lines.push(`<span>${esc(meta.shutter)}</span>`);
+      if (meta.iso) lines.push(`<span>ISO ${esc(meta.iso)}</span>`);
+      if (meta.place) lines.push(`<span>${esc(meta.place)}</span>`);
+      if (lines.length) { info.innerHTML = lines.join(""); info.hidden = false; }
+      else { info.innerHTML = ""; info.hidden = true; }
+    }
+  };
   const close = () => { lb.classList.remove("on"); document.body.classList.remove("noscroll"); };
   document.addEventListener("click", e => {
     const b = e.target.closest(".ph");
@@ -231,6 +258,78 @@
     if (e.target.closest(".lb .p")) show(cur - 1);
     if (e.target.closest(".lb .n")) show(cur + 1);
   });
+
+  // Loupe lens interaction (desktop only, pointer:fine)
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+  const isDesktop = matchMedia("(pointer:fine)").matches;
+  if (!quiet.matches && isDesktop && lb) {
+    const hero = document.querySelector(".hero");
+    if (hero) {
+      const loupe = lb.querySelector(".loupe");
+      if (loupe) {
+        let lerp = 0;
+        let lx = 0, ly = 0;
+        hero.addEventListener("mousemove", e => {
+          const rect = hero.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const w = hero.clientWidth;
+          const h = hero.clientHeight;
+          const mx = x / w;
+          const my = y / h;
+          // Background position: -(1-magnification * ratio) * 100%
+          const scale = 1.2;
+          const tx = -(mx * (scale - 1) * 100).toFixed(4);
+          const ty = -(my * (scale - 1) * 100).toFixed(4);
+          lerp += (lerpVal - lerp) * 0.15; // smooth lerp
+          loupe.style.backgroundPosition = "${tx}% ${ty}%";
+        });
+        // Initial lerp value
+        lerpVal = 0;
+        // Loupe CSS: absolutely positioned, circular, with background from img
+        loupe.style.cssText = \`position:absolute;width:120px;height:120px;border-radius:50%;background:var(--hero-img, center / cover);pointer-events:none;transform:translate(${e.clientX}px,${e.clientY}px);transition:transform .1s;z-index:100;\`;
+      }
+    }
+  }
+  // Adaptive tint: sample dominant color of current photo and set --tint
+  const sampleTint = imgSrc => {
+    try {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 16; canvas.height = 16;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 16, 16);
+        const data = ctx.getImageData(0, 0, 16, 16).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i]; g += data[i+1]; b += data[i+2]; n++;
+        }
+        const rr = Math.round(r/n);
+        const gg = Math.round(g/n);
+        const bb = Math.round(b/n);
+        document.documentElement.style.setProperty("--tint", `rgba(${rr},${gg},${bb},.18)`);
+      };
+      img.onerror = () => { /* fall back to default */ };
+      img.src = imgSrc;
+    } catch (e) { /* fall back to default */ }
+  };
+  // Sample tint from hero image on load
+  const heroBg = document.querySelector(".hero");
+  if (heroBg) {
+    const heroStyle = getComputedStyle(heroBg).getPropertyValue("--hero-img");
+    const m = heroStyle.match(/url\(["']?([^"')]+)["']?\)/);
+    if (m && m[1]) sampleTint(m[1]);
+  }
+  // Sample tint from lightbox image on change
+  const lbImg = lb.querySelector("img");
+  if (lbImg) {
+    const observer = new MutationObserver(() => {
+      if (lbImg.src) sampleTint(lbImg.src);
+    });
+    observer.observe(lbImg, { attributes: true, attributeFilter: ["src"] });
+  }
   lb.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
   document.addEventListener("keydown", e => {

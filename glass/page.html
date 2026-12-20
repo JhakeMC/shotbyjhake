@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  @supports (filter: url(#liquid-disp)) and (pointer:fine) {
+    .nav{filter:url(#liquid-disp)};
+    .loupe{filter:url(#liquid-disp)};
+  }
+  @supports not ((filter: url(#liquid-disp)) or (pointer:fine)) {
+    .nav{filter:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)};
+    .loupe{filter:none};
+  }
+</style>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../images/profile.png">
 <title>Jhake Does Photography</title>
@@ -40,5 +50,6 @@ try {
 <script src="sound.js"></script>
 <script src="../content.js"></script>
 <script src="app.js"></script>
+<svg style="display:none"><filter id="liquid-disp"><feDisplacementMap in="SourceGraphic" in2="Alpha" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 </body>
 </html>
