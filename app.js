@@ -197,7 +197,7 @@
         .then(list => {
           if (!Array.isArray(list) || !list.length) return;
           const items = list.map(e => typeof e === "string" ? { file: e } : (e || {}));
-          wall.innerHTML = items.filter(it => it.file).map(it => pic("images/highlights/" + it.file, "hl", "", SIZES.wall)).join("");
+          wall.innerHTML = items.filter(it => it.file).map(it => pic({ src: "images/highlights/" + it.file, alt: it.alt || "" }, "hl", "", SIZES.wall)).join("");
           [...wall.children].forEach((el, i) => {
             const it = items[i] || {};
             if (it.w > 0 && it.h > 0) el.dataset.ratio = (it.w / it.h).toFixed(4);
