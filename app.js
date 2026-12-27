@@ -3,7 +3,7 @@
   const S = SITE, page = document.body.dataset.page;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = i => typeof i === "string" ? { src: i, alt: "" } : i;
-  const fmt = d => { const t = new Date(d + "T00:00:00"); return isNaN(t) ? esc(d || "") : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); };
+  const fmt = d => { if (/^\d{4}-\d{2}$/.test(d || "")) { const m = new Date(d + "-01T00:00:00"); return isNaN(m) ? esc(d) : m.toLocaleDateString("en-US", { year: "numeric", month: "long" }); } const t = new Date(d + "T00:00:00"); return isNaN(t) ? esc(d || "") : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); };
   const newest = a => [...(a || [])].sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const paras = t => [].concat(t || []).map(p => `<p>${esc(p)}</p>`).join("");
@@ -27,7 +27,7 @@
   const gallery = (a, g, f) => (a && a.length) ? `<div class="masonry">${a.map(i => pic(i, g, f)).join("")}</div>` : "";
   const cover = it => norm((it.images && it.images[0]) || (it.sections && (it.sections.find(s => s.images && s.images[0]) || {}).images?.[0]) || "");
   const tel = String(S.phone || "").replace(/^0/, "+63");
-  const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "";
+  const ext = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener noreferrer"' : "";
   const btn = b => `<a class="btn ${{ mint: "alt", light: "ghost" }[b.style] || ""}" href="${esc(href(b.url))}"${ext(b.url)}>${esc(b.label)}</a>`;
   const params = new URLSearchParams(location.search), cslug = params.get("p");
   const custom = (S.pages || []).filter(p => p.nav !== false);
@@ -63,7 +63,7 @@
   };
 
   const about = () => {
-    const A = S.about, tl = (a, k, t, s) => (a || []).map(e => `<li><time>${k(e)}</time><strong>${esc(e[t])}</strong><span>${esc(e[s] || "")}</span></li>`).join("");
+    const A = S.about, tl = (a, k, t, s) => (a || []).map(e => `<li><time>${k(e)}</time><strong>${esc(e[t])}</strong><span>${esc(e[s] || "")}</span>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}</li>`).join("");
     return `<section class="aboutTop"><div class="wrap about"><div>${A.photo ? `<img class="avatar" src="${esc(A.photo)}" alt="${esc(S.name)}">` : ""}</div><div><h1>About me</h1><h2 class="h-sm">${esc(A.heading || "")}</h2>${paras(A.bio)}</div></div></section>
     <section class="wrap two"><div><h2>Experience</h2><ol class="tl">${tl(newest(A.experience), e => fmt(e.date), "title", "role")}</ol></div>
     <div><h2>Education</h2><ol class="tl">${tl(A.education, e => esc(e.years), "school", "note")}</ol></div></section>`;
@@ -85,7 +85,7 @@
   const custompage = () => {
     const P = (S.pages || []).find(p => p.slug === cslug);
     if (!P) return `<section class="phead"><div class="wrap"><h1>Page not found</h1><p><a href="index.html">Back to home</a></p></div></section>`;
-    document.title = P.title + " – " + S.brand;
+    document.title = P.title + ": " + S.brand;
     const block = (b, i) => ({ heading: () => `<h2>${esc(b.text)}</h2>`, text: () => `<div class="body">${paras(b.text)}</div>`, photos: () => gallery(b.images, "pg" + i, P.title), button: () => `<div class="btns">${btn({ label: b.label || "Open", url: b.url || "#" })}</div>` }[b.type] || (() => ""))();
     return `<section class="phead"><div class="wrap"><h1>${esc(P.title)}</h1>${P.intro ? `<p>${esc(P.intro)}</p>` : ""}</div></section><section class="sec"><div class="wrap blocks">${(P.blocks || []).map(block).join("")}</div></section>`;
   };

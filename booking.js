@@ -52,7 +52,7 @@
       const dt = new Date(y, m, d), key = iso(dt);
       const past = key < todayISO, taken = booked.has(key);
       const cls = ["d", past ? "past" : "", taken ? "booked" : "", key === todayISO ? "today" : "", key === selected ? "sel" : ""].filter(Boolean).join(" ");
-      const label = `${MONTHS[m]} ${d}, ${y} — ${taken ? "booked" : past ? "past" : "open"}`;
+      const label = `${MONTHS[m]} ${d}, ${y}: ${taken ? "booked" : past ? "past" : "open"}`;
       html += `<button type="button" class="${cls}" data-date="${key}"${past || taken ? " disabled" : ""} aria-label="${esc(label)}"${key === selected ? ' aria-pressed="true"' : ""}>${d}</button>`;
     }
     cal.innerHTML = html;
@@ -69,7 +69,7 @@
       b.location ? `Location: ${b.location}` : "",
       b.notes ? `Details: ${b.notes}` : ""
     ].filter(Boolean).join("\n");
-    const mail = `mailto:${SITE.email}?subject=${encodeURIComponent("Booking request – " + pretty(b.date))}&body=${encodeURIComponent(lines)}`;
+    const mail = `mailto:${SITE.email}?subject=${encodeURIComponent("Booking request: " + pretty(b.date))}&body=${encodeURIComponent(lines)}`;
     done.hidden = false;
     done.innerHTML = `<div class="done">
       <h2>${sent ? "Request sent" : "Almost done"}</h2>
