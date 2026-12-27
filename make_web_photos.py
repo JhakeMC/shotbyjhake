@@ -29,6 +29,14 @@ WIDTHS = (900, 1600)      # long edge, in pixels
 QUALITY = 84
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
 SOURCE_DIRS = ("images/highlights", "images/uploads", "images/uploads/LovelyJoy", "images/old-site")
+# Only these hand-picked photos are shown on the site. The other full-size files
+# in the folder stay untouched.
+PICKS = {
+    "images/uploads/LovelyJoy": {
+        "JOY_IMG_0937.jpg", "JOY_IMG_0961.jpg", "JOY_IMG_0970.jpg", "JOY_IMG_1015.jpg",
+        "JOY_IMG_1034.jpg", "JOY_IMG_0859.jpg", "JOY_IMG_0875.jpg",
+    },
+}
 SKIP = ("images/web",)
 
 
@@ -53,9 +61,10 @@ def sources(only=None):
     for d in dirs:
         if not os.path.isdir(d):
             continue
+        picks = PICKS.get(d.replace(os.sep, "/").rstrip("/"))
         for name in sorted(os.listdir(d)):
             full = os.path.join(d, name)
-            if os.path.isfile(full) and wanted(full):
+            if os.path.isfile(full) and wanted(full) and (picks is None or name in picks):
                 out.append(full)
     return out
 
