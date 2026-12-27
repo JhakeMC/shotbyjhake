@@ -216,8 +216,22 @@ def arranged():
     return out
 
 
+def alts():
+    """Short alt text per photo, when layout.json carries an "alt" map."""
+    try:
+        with open(LAYOUT) as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    alt = data.get("alt") if isinstance(data, dict) else None
+    if not isinstance(alt, dict):
+        return {}
+    return {k: v.strip() for k, v in alt.items() if isinstance(k, str) and isinstance(v, str) and v.strip()}
+
+
 def main():
     hand = arranged()
+    alt = alts()
     known = set(hand)
     fresh = sorted([f for f in photos() if f not in known],
                    key=lambda f: (stamp(f), os.path.splitext(f)[0]), reverse=True)
@@ -226,7 +240,10 @@ def main():
     entries = []
     for name in order:
         width, height = size(name)
-        entries.append({"file": name, "w": width, "h": height})
+        entry = {"file": name, "w": width, "h": height}
+        if name in alt:
+            entry["alt"] = alt[name]
+        entries.append(entry)
     with open(MANIFEST, "w") as fh:
         json.dump(entries, fh, indent=2)
         fh.write("\n")

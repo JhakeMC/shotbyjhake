@@ -28,7 +28,7 @@ except ImportError:
 WIDTHS = (900, 1600)      # long edge, in pixels
 QUALITY = 84
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
-SOURCE_DIRS = ("images/highlights", "images/uploads", "images/old-site")
+SOURCE_DIRS = ("images/highlights", "images/uploads", "images/uploads/LovelyJoy", "images/old-site")
 SKIP = ("images/web",)
 
 
