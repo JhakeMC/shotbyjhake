@@ -33,7 +33,7 @@ SOURCE_DIRS = ("images/highlights", "images/uploads", "images/uploads/LovelyJoy"
 # in the folder stay untouched.
 PICKS = {
     "images/uploads/LovelyJoy": {
-        "JOY_IMG_0937.jpg", "JOY_IMG_0961.jpg", "JOY_IMG_0970.jpg", "JOY_IMG_1015.jpg",
+        "JOY_IMG_0959.jpg", "JOY_IMG_0937.jpg", "JOY_IMG_0961.jpg", "JOY_IMG_0970.jpg", "JOY_IMG_1015.jpg",
         "JOY_IMG_1034.jpg", "JOY_IMG_0859.jpg", "JOY_IMG_0875.jpg",
     },
 }
