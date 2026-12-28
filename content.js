@@ -39,7 +39,7 @@ const SITE = {
     "events": "Workshops and events I have shot or joined."
   },
   "hero": [
-    "images/old-site/home-07.jpg",
+    "images/highlights/JOY_IMG_0961.jpg",
     "images/old-site/home-22.jpg",
     "images/old-site/home-14.jpg"
   ],
@@ -76,10 +76,9 @@ const SITE = {
     ],
     "experience": [
       {
-        "date": "2026-12",
-        "title": "Lovely Joy @ XVIII",
-        "role": "Pre-Debut Photographer",
-        "desc": "Photographed a pre-debut session for Lovely Joy, covering three outfits and settings. Focused on natural light, candid moments and portraits that celebrate her special day."
+        "date": "2026-12-27",
+        "title": "Lovely Joy's Pre-debut Photoshoot",
+        "role": "Photographer"
       },
       {
         "date": "2026-10-22",
@@ -125,6 +124,7 @@ const SITE = {
         "I am the pre-debut photographer. Capturing such a fleeting moment in one's beautiful journey in life is such a pleasure, from the first look to the last frame."
       ],
       "images": [
+        "images/uploads/LovelyJoy/JOY_IMG_0959.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_0937.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_0961.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_0970.jpg",
