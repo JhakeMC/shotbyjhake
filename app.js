@@ -55,7 +55,9 @@
     const { src, alt, w, h } = infoOf(i);
     const text = alt || fallback || S.brand + " photo";
     const ratio = w > 0 && h > 0 ? ` data-ratio="${(w / h).toFixed(4)}"` : "";
-    return `<button class="ph" data-g="${g}" data-src="${esc(src)}"${ratio} aria-label="${esc("View photo larger" + (text ? ": " + text : ""))}"><img src="${esc(src)}"${imgAttrs(src, sizes)}${w ? ` width="${w}" height="${h}"` : ""} alt="${esc(text)}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`;
+    /* The viewer opens the 1600px web copy, never the full-resolution original. */
+    const full = webCopy(src, 1600) || webCopy(src, 900) || src;
+    return `<button class="ph" data-g="${g}" data-src="${esc(src)}" data-full="${esc(full)}"${ratio} aria-label="${esc("View photo larger" + (text ? ": " + text : ""))}"><img src="${esc(src)}"${imgAttrs(src, sizes)}${w ? ` width="${w}" height="${h}"` : ""} alt="${esc(text)}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`;
   };
   const gallery = (a, g, f) => (a && a.length) ? `<div class="masonry">${a.map(i => pic(i, g, f)).join("")}</div>` : "";
   const cover = it => norm((it.images && it.images[0]) || (it.sections && (it.sections.find(s => s.images && s.images[0]) || {}).images?.[0]) || "");
@@ -253,11 +255,11 @@
 
   /* Photo viewer: click or tap a photo; arrows, keys or swipe to move */
   const lb = document.createElement("div");
-  lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Photo viewer");
+  lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Photo viewer");
   lb.innerHTML = '<button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button>';
   document.body.append(lb);
   let set = [], cur = 0, x0 = null;
-  const show = n => { cur = (n + set.length) % set.length; lb.querySelector("img").src = set[cur].dataset.src; };
+  const show = n => { cur = (n + set.length) % set.length; const im = set[cur].querySelector("img"), big = lb.querySelector("img"); big.src = set[cur].dataset.full || set[cur].dataset.src; big.alt = im ? im.alt : ""; };
   const close = () => { lb.classList.remove("on"); document.body.classList.remove("noscroll"); };
   document.addEventListener("click", e => {
     const b = e.target.closest(".ph");
