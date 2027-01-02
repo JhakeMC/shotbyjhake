@@ -81,6 +81,8 @@
 
   const home = () => {
     const ps = newest(S.projects), lp = ps[0], lp2 = ps[1];
+    const offer = S.offer || {};
+    const quotes = (S.testimonials || []).filter(t => t && t.quote && !/\[ADD\b/i.test(t.quote) && !/\[ADD\b/i.test(t.name || ""));
     const feat = (it, label, h, cls) => {
       if (!it) return "";
       const c = infoOf(cover(it));
@@ -92,19 +94,23 @@
     return `<section class="hero"><div class="wrap">
       <div><h1>${esc(S.name)}</h1><p class="lede">${esc(S.tagline)}</p>
       <div class="roles">${S.roles.map(r => `<span>${esc(r)}</span>`).join("")}</div>
+      <p class="heroMeta">Based in Davao, Philippines. <a href="booking.html">Starting rates available on request</a>.</p>
       <div class="btns">${(S.heroButtons || []).map(btn).join("")}</div></div>
       ${hero.length ? `<div class="collage${hero.length < 2 ? " solo" : ""}">${hero.map((s, i) => { const h = infoOf(s); return `<img class="c${i}" src="${esc(h.src)}"${imgAttrs(h.src, SIZES.hero)}${h.w ? ` width="${h.w}" height="${h.h}"` : ""} alt="${esc(h.alt)}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""} onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">`; }).join("")}</div>` : ""}
     </div></section>
     <div class="marquee" aria-hidden="true"><div>${run}${run}</div></div>
     ${lp ? `<section class="sec latest"><div class="wrap"><h2>Latest work</h2><div class="feats">${feat(lp, "Latest project", "projects.html", "p")}${feat(lp2, "Project", "projects.html", "p")}</div></div></section>` : ""}
-    <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl", "", SIZES.wall)).join("")}</div></div></section>`;
+    <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl", "", SIZES.wall)).join("")}</div></div></section>
+    ${offer.heading ? `<section class="sec" id="offer"><div class="wrap"><div class="offerCard glass"><div class="offerIntro"><h2>${esc(offer.heading)}</h2><p>${esc(offer.text || "")}</p><p class="rate"><strong>${esc(offer.priceNote || "")}</strong> <a href="booking.html">Book a shoot</a> or <a href="mailto:${esc(S.email)}">email me</a> for a quote.</p></div>${(offer.process || []).length ? `<ol class="steps">${offer.process.map((p, i) => `<li><span aria-hidden="true">${i + 1}</span><div><strong>${esc(p.title)}</strong><p>${esc(p.text)}</p></div></li>`).join("")}</ol>` : ""}</div></div></section>` : ""}
+    ${quotes.length ? `<section class="sec"><div class="wrap"><h2>Kind words</h2><div class="quotes">${quotes.map(t => `<figure class="quote glass"><blockquote>${esc(t.quote)}</blockquote><figcaption><strong>${esc(t.name || "")}</strong>${t.detail ? `<span>${esc(t.detail)}</span>` : ""}</figcaption></figure>`).join("")}</div></div></section>` : ""}`;
   };
 
   const about = () => {
     const A = S.about, tl = (a, k, t, s) => (a || []).map(e => `<li><time>${k(e)}</time><strong>${esc(e[t])}</strong><span>${esc(e[s] || "")}</span>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}</li>`).join("");
-    return `<section class="aboutTop"><div class="wrap about"><div>${A.photo ? `<img class="avatar" src="${esc(A.photo)}" alt="${esc(S.name)}">` : ""}</div><div><h1>About me</h1><h2 class="h-sm">${esc(A.heading || "")}</h2>${paras(A.bio)}</div></div></section>
+    return `<section class="aboutTop"><div class="wrap about"><div>${A.photo ? `<img class="avatar" src="${esc(A.photo)}" alt="${esc(S.name)}" width="700" height="700">` : ""}</div><div><h1>About me</h1><h2 class="h-sm">${esc(A.heading || "")}</h2>${paras(A.bio)}<p class="aboutMeta"><strong>Based in Davao</strong>, Davao Region, Philippines. Debut and pre-debut portraits, events and same-day edits. Starting rates available on request.</p></div></div></section>
     <section class="wrap two"><div><h2>Experience</h2><ol class="tl">${tl(newest(A.experience), e => fmt(e.date), "title", "role")}</ol></div>
-    <div><h2>Education</h2><ol class="tl">${tl(A.education, e => esc(e.years), "school", "note")}</ol></div></section>`;
+    <div><h2>Education</h2><ol class="tl">${tl(A.education, e => esc(e.years), "school", "note")}</ol></div></section>
+    <section class="sec"><div class="wrap"><div class="aboutCta glass"><h2>Work with me</h2><p>Based in Davao and serving Davao City and the Davao Region. I photograph debut and pre-debut portraits, and I cover events with same-day edits. Starting rates available on request.</p><div class="btns"><a class="btn" href="booking.html">Book a shoot</a><a class="btn ghost" href="events.html">Read the journal</a></div></div></div></section>`;
   };
 
   const cycles = { projects: ["violet", "rose", "lilac", "red"], events: ["rose", "violet", "red", "lilac"] };
@@ -129,7 +135,7 @@
   };
 
   const messenger = String(S.facebook || "").replace(/^https?:\/\/(www\.)?facebook\.com\//, "https://m.me/").replace(/\/$/, "");
-  const booking = () => `<section class="phead"><div class="wrap"><h1>Book a shoot</h1><p>Pick an open date and tell me what you have in mind. I reply by email to confirm.</p></div></section>
+  const booking = () => `<section class="phead"><div class="wrap"><h1>Book a shoot</h1><p>Pick an open date and tell me what you have in mind. Based in Davao, I photograph debut and pre-debut portraits, plus events and same-day edits. Starting rates available on request. ${esc((S.booking || {}).responseNote || "")}</p></div></section>
   <section class="sec"><div class="wrap"><form class="form glass" id="bookingForm" novalidate>
     <div class="full"><label for="bk-name">Your name <span aria-hidden="true">*</span></label><input id="bk-name" name="name" type="text" autocomplete="name" required aria-describedby="bk-name-err"><p class="err" id="bk-name-err"></p></div>
     <div><label for="bk-email">Email <span aria-hidden="true">*</span></label><input id="bk-email" name="email" type="email" autocomplete="email" required aria-describedby="bk-email-err"><p class="err" id="bk-email-err"></p></div>
@@ -142,6 +148,15 @@
     <p class="err full" id="bk-form-err" aria-live="polite"></p>
     <div class="full" id="bk-done" role="status" aria-live="polite" tabindex="-1" hidden></div>
   </form></div></section>
+  <section class="sec"><div class="wrap"><div class="next glass">
+    <h2>What happens next</h2>
+    <ol class="steps">
+      <li><span aria-hidden="true">1</span><div><strong>You send your request</strong><p>Pick a date and share a few details about the shoot.</p></div></li>
+      <li><span aria-hidden="true">2</span><div><strong>I reply by email</strong><p>We confirm the date and talk through what you have in mind.</p></div></li>
+      <li><span aria-hidden="true">3</span><div><strong>We agree on the details</strong><p>Location, time and what you need for the shoot.</p></div></li>
+      <li><span aria-hidden="true">4</span><div><strong>Your date is saved</strong><p>Once we confirm, I mark the date as taken in the calendar.</p></div></li>
+    </ol>
+  </div></div></section>
   <section class="sec"><div class="wrap"><div class="talk glass">
     <h2>Prefer to talk?</h2>
     <p>Skip the form and reach me directly. Tell me the date and what you have in mind, and I will answer with what is open.</p>

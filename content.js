@@ -37,6 +37,40 @@ const SITE = {
     "projects": "Shoots and productions I have been part of.",
     "events": "Workshops and events I have shot or joined."
   },
+  "location": "Davao, Davao Region, Philippines",
+  "offer": {
+    "heading": "Debut and pre-debut portraits in Davao",
+    "text": "I am based in Davao and serve Davao City and the Davao Region. I photograph debut and pre-debut portraits, and I cover events with same-day edits.",
+    "priceNote": "Starting rates available on request.",
+    "process": [
+      {
+        "title": "Enquiry",
+        "text": "Send the booking form or message me with your date and what you have in mind."
+      },
+      {
+        "title": "Consultation",
+        "text": "We talk about the shoot, the location and the details that matter to you."
+      },
+      {
+        "title": "Shoot",
+        "text": "We meet on the agreed date and take the photos."
+      },
+      {
+        "title": "Delivery",
+        "text": "We agree on the handover before the shoot, and I send the edited photos after."
+      }
+    ]
+  },
+  "booking": {
+    "responseNote": "I usually reply within one business day."
+  },
+  "testimonials": [
+    {
+      "quote": "[ADD REAL TESTIMONIAL]",
+      "name": "[ADD CLIENT NAME]",
+      "detail": "[ADD SESSION OR EVENT]"
+    }
+  ],
   "hero": [
     "images/uploads/LovelyJoy/JOY_IMG_0937.jpg",
     "images/uploads/LovelyJoy/JOY_IMG_1015.jpg",
@@ -68,7 +102,7 @@ const SITE = {
     "photo": "images/profile.png",
     "heading": "My Background",
     "bio": [
-      "I’m a self-taught photographer currently freelancing jobs to help finance my studies. I’ve gotten my experience from events I joined or at open shows.",
+      "I’m a self-taught photographer based in Davao, currently freelancing jobs to help finance my studies. I’ve gotten my experience from events I joined or at open shows.",
       "Before photography, I had quite a programming background making Discord bots, then became a cyclist and now a marathoner. I do some reading here and there, and my favorite book is “Atomic Habits” by James Clear."
     ],
     "experience": [
@@ -129,7 +163,7 @@ const SITE = {
         "images/uploads/LovelyJoy/JOY_IMG_0875.jpg"
       ],
       "link": "https://shotbyjhake.s.gy/portfolio/gallery/lovelyjoy",
-      "linkLabel": "View full gallery"
+      "linkLabel": "Full gallery"
     },
     {
       "title": "Aliana@XVIII",
