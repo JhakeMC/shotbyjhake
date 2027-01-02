@@ -51,7 +51,11 @@ a{color:inherit}
 /* Navigation: floating glass bar */
 .nav{position:sticky;top:0;z-index:20;padding:calc(.7rem + env(safe-area-inset-top)) 0 .3rem}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;padding:.45rem .6rem .45rem 1.1rem;border-radius:999px}
+/* The stacked logo art is hard to read at 38 to 44px, so the header shows a
+   simple one-line wordmark built in CSS. The logo asset itself is unchanged. */
 .brand{display:flex;align-items:center;text-decoration:none;font:800 1.2rem "Bricolage Grotesque",sans-serif}
+.brand .logo{display:none}
+.brand::after{content:"Jhake Does Photography";font:800 clamp(.9rem,3.5vw,1.22rem)/1 "Bricolage Grotesque","Figtree",sans-serif;letter-spacing:-.03em;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo{height:44px;width:auto}
 .nav ul{display:flex;gap:.25rem;list-style:none;padding:0;flex-wrap:wrap}
 .nav li a{display:flex;align-items:center;min-height:44px;padding:.3rem 1.1rem;border-radius:99px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}

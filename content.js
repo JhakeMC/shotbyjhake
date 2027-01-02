@@ -18,18 +18,13 @@ const SITE = {
   "facebook": "https://www.facebook.com/jhake.does.photography",
   "heroButtons": [
     {
-      "label": "See projects",
-      "url": "projects.html",
+      "label": "Book a shoot",
+      "url": "booking.html",
       "style": "primary"
     },
     {
-      "label": "See events",
-      "url": "events.html",
-      "style": "mint"
-    },
-    {
-      "label": "Bookings",
-      "url": "booking.html",
+      "label": "See projects",
+      "url": "projects.html",
       "style": "light"
     }
   ],

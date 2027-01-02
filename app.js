@@ -67,8 +67,8 @@
   const params = new URLSearchParams(location.search), cslug = params.get("p");
   const custom = (S.pages || []).filter(p => p.nav !== false);
 
-  const pages = [["home", "Home", "index.html"], ["about", "About", "about.html"], ["projects", "Projects", "projects.html"], ["events", "Events", "events.html"], ["booking", "Booking", "booking.html"]];
-  const nav = () => `<header class="nav"><div class="wrap"><a class="brand" href="index.html">${S.logo ? `<img class="logo" src="${esc(S.logo)}" alt="${esc(S.brand)}">` : esc(S.brand)}</a><button class="themeBtn" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.8 6.8 0 0 0 11.3 11.3Z"/></svg></button><nav aria-label="Main"><ul id="mainNav">${
+  const pages = [["home", "Home", "index.html"], ["about", "About", "about.html"], ["projects", "Projects", "projects.html"], ["booking", "Booking", "booking.html"]];
+  const nav = () => `<header class="nav"><div class="wrap"><a class="brand" href="index.html" aria-label="${esc(S.brand)}">${S.logo ? `<img class="logo" src="${esc(S.logo)}" alt="${esc(S.brand)}">` : esc(S.brand)}</a><button class="themeBtn" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.8 6.8 0 0 0 11.3 11.3Z"/></svg></button><nav aria-label="Main"><ul id="mainNav">${
     pages.map(([k, l, h]) => `<li><a href="${h}"${k === page ? ' aria-current="page"' : ""}>${l}</a></li>`).join("") +
     custom.map(p => `<li><a href="page.html?p=${esc(p.slug)}"${page === "page" && cslug === p.slug ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("")}</ul></nav><button class="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav"><svg class="grid" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3.1" y="3.1" width="7.8" height="7.8" rx="2.4"/><rect x="13.1" y="3.1" width="7.8" height="7.8" rx="2.4"/>
@@ -77,8 +77,8 @@
   const footer = () => `<footer class="foot"><div class="wrap">
     <h2>Need a photographer?</h2>
     <a class="mail" href="mailto:${esc(S.email)}">${esc(S.email)}</a>
-    <p class="meta"><a href="tel:${esc(tel)}">${esc(S.phone)}</a></p>
-    <div class="btns"><a class="btn" href="${esc(S.instagram.url)}" target="_blank" rel="noopener"><img src="images/icon-instagram.png" alt="" width="22" height="22">Instagram @${esc(S.instagram.handle)}</a><a class="btn alt" href="${esc(S.facebook)}" target="_blank" rel="noopener"><img src="images/icon-facebook.png" alt="" width="22" height="22">Facebook</a></div>
+    <p class="meta"><a href="tel:${esc(tel)}">${esc(S.phone)}</a> · <a href="events.html">Journal</a></p>
+    <div class="btns"><a class="btn" href="booking.html">Book a shoot</a><a class="btn alt" href="${esc(S.instagram.url)}" target="_blank" rel="noopener"><img src="images/icon-instagram.png" alt="" width="22" height="22">Instagram @${esc(S.instagram.handle)}</a><a class="btn alt" href="${esc(S.facebook)}" target="_blank" rel="noopener"><img src="images/icon-facebook.png" alt="" width="22" height="22">Facebook</a></div>
     <small>© ${new Date().getFullYear()} ${esc(S.brand)}. ${esc(S.tagline)}</small></div></footer>`;
 
   const home = () => {
@@ -118,7 +118,7 @@
   const cycles = { projects: ["violet", "rose", "lilac", "red"], events: ["rose", "violet", "red", "lilac"] };
   const stories = kind => {
     const list = newest(S[kind]), c = cycles[kind];
-    return `<section class="phead"><div class="wrap"><h1>${kind === "projects" ? "Projects" : "Events"}</h1><p>${esc((S.intro || {})[kind] || "")}</p></div></section>` +
+    return `<section class="phead"><div class="wrap"><h1>${kind === "projects" ? "Projects" : "Journal"}</h1><p>${esc((S.intro || {})[kind] || "")}</p></div></section>` +
       list.map((it, i) => { const g = kind + i;
         return `<section class="story b-${c[i % c.length]}" id="${slug(it.title)}"><div class="wrap">
         <time>${fmt(it.date)}</time><h2>${esc(it.title)}</h2>${it.subtitle ? `<p class="sub">${esc(it.subtitle)}</p>` : ""}
