@@ -109,7 +109,7 @@
 
   const about = () => {
     const A = S.about, tl = (a, k, t, s) => (a || []).map(e => `<li><time>${k(e)}</time><strong>${esc(e[t])}</strong><span>${esc(e[s] || "")}</span>${e.desc ? `<span>${esc(e.desc)}</span>` : ""}</li>`).join("");
-    return `<section class="aboutTop"><div class="wrap about"><div>${A.photo ? `<img class="avatar" src="${esc(A.photo)}" alt="${esc(S.name)}" width="700" height="700">` : ""}</div><div><h1>About me</h1><h2 class="h-sm">${esc(A.heading || "")}</h2>${paras(A.bio)}<p class="aboutMeta"><strong>Based in Davao</strong>, Davao Region, Philippines. Debut and pre-debut portraits, events and same-day edits. Starting rates available on request.</p></div></div></section>
+    return `<section class="aboutTop"><div class="wrap about"><div>${A.photo ? `<img class="avatar" src="${esc(A.photo)}" alt="${esc(A.photoAlt || S.name)}" width="700" height="700">` : ""}</div><div><h1>About me</h1><h2 class="h-sm">${esc(A.heading || "")}</h2>${paras(A.bio)}<p class="aboutMeta"><strong>Based in Davao</strong>, Davao Region, Philippines. Debut and pre-debut portraits, events and same-day edits. Starting rates available on request.</p></div></div></section>
     <section class="wrap two"><div><h2>Experience</h2><ol class="tl">${tl(newest(A.experience), e => fmt(e.date), "title", "role")}</ol></div>
     <div><h2>Education</h2><ol class="tl">${tl(A.education, e => esc(e.years), "school", "note")}</ol></div></section>
     <section class="sec"><div class="wrap"><div class="aboutCta glass"><h2>Work with me</h2><p>Based in Davao and serving Davao City and the Davao Region. I photograph debut and pre-debut portraits, and I cover events with same-day edits. Starting rates available on request.</p><div class="btns"><a class="btn" href="booking.html">Book a shoot</a><a class="btn ghost" href="events.html">Read the journal</a></div></div></div></section>`;
@@ -184,7 +184,11 @@
   /* Phone menu: the logo stays left and the tabs drop down from the right */
   const bar = document.querySelector(".nav"), menuBtn = document.querySelector(".menuBtn");
   if (bar && menuBtn) {
-    const openMenu = open => { bar.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+    const openMenu = open => {
+      const wasOpen = bar.classList.contains("open");
+      bar.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open));
+      if (wasOpen && !open && bar.contains(document.activeElement) && document.activeElement !== menuBtn) menuBtn.focus();
+    };
     menuBtn.addEventListener("click", e => { e.stopPropagation(); openMenu(!bar.classList.contains("open")); });
     document.addEventListener("click", e => { if (bar.classList.contains("open") && !e.target.closest(".nav")) openMenu(false); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") openMenu(false); });
@@ -258,12 +262,12 @@
   lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Photo viewer");
   lb.innerHTML = '<button class="x" aria-label="Close">✕</button><button class="p" aria-label="Previous photo">‹</button><img alt=""><button class="n" aria-label="Next photo">›</button>';
   document.body.append(lb);
-  let set = [], cur = 0, x0 = null;
+  let set = [], cur = 0, x0 = null, lastPhoto = null;
   const show = n => { cur = (n + set.length) % set.length; const im = set[cur].querySelector("img"), big = lb.querySelector("img"); big.src = set[cur].dataset.full || set[cur].dataset.src; big.alt = im ? im.alt : ""; };
-  const close = () => { lb.classList.remove("on"); document.body.classList.remove("noscroll"); };
+  const close = () => { lb.classList.remove("on"); document.body.classList.remove("noscroll"); if (lastPhoto && lastPhoto.isConnected) lastPhoto.focus(); lastPhoto = null; };
   document.addEventListener("click", e => {
     const b = e.target.closest(".ph");
-    if (b) { set = [...document.querySelectorAll(`.ph[data-g="${b.dataset.g}"]:not([hidden])`)]; show(set.indexOf(b)); lb.classList.add("on"); document.body.classList.add("noscroll"); lb.querySelector(".x").focus(); return; }
+    if (b) { lastPhoto = b; set = [...document.querySelectorAll(`.ph[data-g="${b.dataset.g}"]:not([hidden])`)]; show(set.indexOf(b)); lb.classList.add("on"); document.body.classList.add("noscroll"); lb.querySelector(".x").focus(); return; }
     if (e.target.closest(".lb .x") || e.target === lb) close();
     if (e.target.closest(".lb .p")) show(cur - 1);
     if (e.target.closest(".lb .n")) show(cur + 1);
@@ -272,35 +276,17 @@
   lb.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
   document.addEventListener("keydown", e => {
     if (!lb.classList.contains("on")) return;
-    if (e.key === "Escape") close();
-    if (e.key === "ArrowLeft") show(cur - 1);
-    if (e.key === "ArrowRight") show(cur + 1);
+    if (e.key === "Escape") { close(); return; }
+    if (e.key === "ArrowLeft") { show(cur - 1); return; }
+    if (e.key === "ArrowRight") { show(cur + 1); return; }
+    if (e.key === "Tab") {                 /* keep focus inside the open photo viewer */
+      const f = [...lb.querySelectorAll("button")];
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    }
   });
-  /* First visit: ask for a follow */
-  const followKey = "shotbyjhake:followed";
-  let alreadySeen = true;
-  try { alreadySeen = localStorage.getItem(followKey) === "1"; } catch { alreadySeen = false; }
-  if (!alreadySeen) {
-    const p = document.createElement("div");
-    p.className = "promo";
-    p.setAttribute("role", "dialog"); p.setAttribute("aria-modal", "true"); p.setAttribute("aria-labelledby", "promoTitle");
-    p.innerHTML = `<div class="promoBox">
-      <button class="promoX" type="button" aria-label="Close">✕</button>
-      <h2 id="promoTitle">Have you followed me yet?</h2>
-      <p>New shoots, behind-the-scenes and open dates go up on Instagram and Facebook first.</p>
-      <div class="btns"><a class="btn" href="${esc(S.instagram.url)}" target="_blank" rel="noopener"><img src="images/icon-instagram.png" alt="" width="22" height="22">Instagram</a><a class="btn alt" href="${esc(S.facebook)}" target="_blank" rel="noopener"><img src="images/icon-facebook.png" alt="" width="22" height="22">Facebook</a></div>
-      </div>`;
-    const closePrompt = () => {
-      try { localStorage.setItem(followKey, "1"); } catch { /* private mode: it just shows again next time */ }
-      p.classList.remove("on");
-      document.body.classList.remove("noscroll");
-      setTimeout(() => p.remove(), 320);
-    };
-    p.addEventListener("click", e => { if (e.target === p || e.target.closest(".promoX")) closePrompt(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && p.isConnected) closePrompt(); });
-    document.body.append(p);
-    requestAnimationFrame(() => { p.classList.add("on"); document.body.classList.add("noscroll"); p.querySelector(".promoX").focus(); });
-  }
 
   /* Scroll motion: photos tip through a little depth as they arrive, panels ease
      in once, and the hero collage drifts at its own pace. Every change is a

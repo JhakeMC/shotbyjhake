@@ -100,6 +100,7 @@ const SITE = {
   ],
   "about": {
     "photo": "images/profile.png",
+    "photoAlt": "Jhake Togonon in a black cap and glasses",
     "heading": "My Background",
     "bio": [
       "I’m a self-taught photographer based in Davao, currently freelancing jobs to help finance my studies. I’ve gotten my experience from events I joined or at open shows.",
