@@ -1,7 +1,11 @@
 /* Booking page only: the request form and the availability calendar.
-   Booked days come from bookings.json in this folder. Add a booking there
-   (or set data-endpoint on the form in app.js to a form service that accepts
-   JSON POSTs) and the day is blocked for everyone. */
+   To receive requests automatically, paste a form service URL into BOOKING_ENDPOINT
+   below (for example Formspree, Web3Forms, Basin, or your own serverless function).
+   The service must accept a JSON POST. Keep it empty and the form shows an honest
+   email fallback instead of pretending the request was sent.
+   Booked days come from bookings.json in this folder. Add a booking there when you
+   confirm a date and the day is blocked for everyone. */
+const BOOKING_ENDPOINT = "";
 (() => {
   const form = document.getElementById("bookingForm");
   if (!form) return;
@@ -15,7 +19,7 @@
   };
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const KEY = "shotbyjhake:bookings";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   const now = new Date();
   const todayISO = iso(now);
@@ -25,17 +29,13 @@
   const dateField = document.getElementById("bk-date");
   const done = document.getElementById("bk-done");
   const formErr = document.getElementById("bk-form-err");
+  const submitBtn = form.querySelector('button[type="submit"]');
   const field = n => form.querySelector(`[name="${n}"]`);
 
   let shared = [];          /* dates booked in bookings.json */
-  let booked = new Set();   /* every date that is taken, shared + this device */
+  let booked = new Set();   /* every date that is taken */
   let view = new Date(now.getFullYear(), now.getMonth(), 1);
   let selected = "";
-
-  /* Bookings made in this browser, so a request never looks open again here. */
-  const mine = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
-  const remember = b => { try { localStorage.setItem(KEY, JSON.stringify([...mine(), b])); } catch { /* storage off: email is the record */ } };
-  const refresh = () => { booked = new Set([...shared, ...mine()].map(b => b.date).filter(Boolean)); };
 
   const setErr = (name, msg) => {
     const p = document.getElementById(`bk-${name}-err`), input = field(name);
@@ -59,7 +59,7 @@
     calMonth.textContent = `${MONTHS[m]} ${y}`;
   };
 
-  const showDone = (b, sent) => {
+  const mailtoFor = b => {
     const lines = [
       `Date: ${pretty(b.date)}`,
       `Shoot: ${b.type}`,
@@ -69,16 +69,34 @@
       b.location ? `Location: ${b.location}` : "",
       b.notes ? `Details: ${b.notes}` : ""
     ].filter(Boolean).join("\n");
-    const mail = `mailto:${SITE.email}?subject=${encodeURIComponent("Booking request: " + pretty(b.date))}&body=${encodeURIComponent(lines)}`;
+    return `mailto:${SITE.email}?subject=${encodeURIComponent("Booking request: " + pretty(b.date))}&body=${encodeURIComponent(lines)}`;
+  };
+
+  /* Honest end states. Nothing says "sent" unless a real submission succeeded. */
+  const notice = (b, kind) => {
+    const mail = mailtoFor(b);
+    const copy = {
+      sent: {
+        title: "Request sent",
+        text: `Thank you, ${esc(b.name)}. Your request for ${esc(pretty(b.date))} was sent. I reply by email to confirm the details.`
+      },
+      configured: {
+        title: "Booking request not sent yet",
+        text: "Online booking is being configured. Please email or message directly. Your date and details are ready in the email below. Nothing has been sent yet."
+      },
+      error: {
+        title: "Request not sent",
+        text: "Something went wrong while sending your request. Nothing was sent. Please email or message directly."
+      }
+    }[kind];
     done.hidden = false;
     done.innerHTML = `<div class="done">
-      <h2>${sent ? "Request sent" : "Almost done"}</h2>
-      <p>${sent
-        ? `Thank you, ${esc(b.name)}. Your request for ${esc(pretty(b.date))} is in and I will confirm by email.`
-        : `Your request for ${esc(pretty(b.date))} is saved here. Last step: send it to me so I can confirm it.`}</p>
-      <div class="btns">${sent ? "" : `<a class="btn" href="${esc(mail)}">Send it by email</a>`}<a class="btn ghost" href="#bookingForm" id="bk-again">Book another date</a></div>
+      <h2 tabindex="-1">${copy.title}</h2>
+      <p>${copy.text}</p>
+      <div class="btns">${kind === "sent" ? "" : `<a class="btn" href="${esc(mail)}">Email this request</a><a class="btn alt" href="${esc(SITE.instagram.url)}" target="_blank" rel="noopener">Message on Instagram</a>`}<button class="btn ghost" type="button" id="bk-again">${kind === "sent" ? "Book another date" : "Start over"}</button></div>
     </div>`;
-    done.scrollIntoView({ block: "center", behavior: "smooth" });
+    done.querySelector("h2").focus({ preventScroll: true });
+    done.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
   };
 
   /* Pick a day on the calendar */
@@ -126,10 +144,12 @@
 
   form.addEventListener("submit", async e => {
     e.preventDefault();
+    if (form.getAttribute("aria-busy") === "true") return;
     formErr.textContent = "";
     ["name", "email", "date"].forEach(n => setErr(n, ""));
+    done.hidden = true; done.innerHTML = "";
     const val = n => String(field(n).value || "").trim();
-    const data = { name: val("name"), email: val("email"), phone: val("phone"), date: val("date"), type: val("type") || "Portrait", location: val("location"), notes: val("notes") };
+    const data = { name: val("name"), email: val("email"), phone: val("phone"), date: val("date"), type: val("type") || "Debut or pre-debut portrait", location: val("location"), notes: val("notes") };
 
     if (!data.name) setErr("name", "Please add your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) setErr("email", "Please add an email I can reply to.");
@@ -142,26 +162,43 @@
 
     const booking = { id: "bk-" + Date.now().toString(36), created: new Date().toISOString(), status: "requested", ...data };
 
-    let sent = false;
-    if (form.dataset.endpoint) {
-      try {
-        sent = (await fetch(form.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(booking) })).ok;
-      } catch { sent = false; }
+    /* No endpoint yet: never fake a success. Show the email fallback with the details. */
+    if (!BOOKING_ENDPOINT) {
+      notice(booking, "configured");
+      return;
     }
 
-    remember(booking);
-    refresh();
-    selected = booking.date;
-    render();
-    showDone(booking, sent);
-    if (window.sfx) window.sfx.chime();
+    const label = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending request...";
+    form.setAttribute("aria-busy", "true");
+    let sent = false;
+    try {
+      const res = await fetch(BOOKING_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(booking)
+      });
+      sent = res.ok;
+    } catch { sent = false; }
+    submitBtn.disabled = false;
+    submitBtn.textContent = label;
+    form.removeAttribute("aria-busy");
+
+    if (sent) {
+      notice(booking, "sent");
+      if (window.sfx) window.sfx.chime();
+    } else {
+      formErr.textContent = "The request could not be sent. Nothing was sent. Please use the email link below.";
+      notice(booking, "error");
+    }
   });
 
   fetch("bookings.json", { cache: "no-store" })
     .then(r => r.ok ? r.json() : [])
     .then(list => {
       shared = (Array.isArray(list) ? list : []).filter(b => b && b.date && b.status !== "cancelled").map(b => b.date);
-      refresh();
+      booked = new Set(shared);
       render();
     })
     .catch(() => { /* no file yet: everything shows as open */ });

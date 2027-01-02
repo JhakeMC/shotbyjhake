@@ -1164,7 +1164,8 @@ class AppWin(TkinterDnD.Tk if HAS_DND else tk.Tk):
     def hl_collect(s):
         names = [os.path.basename(p) for p in s.hl_board.items]
         present = [n for n in names if os.path.exists(os.path.join(hl_dir(s.root_dir), n))]
-        s.data["highlights"] = ["images/highlights/" + n for n in present]
+        # content.js -> highlights is the hand-edited public wall list. The board
+        # only writes layout.json and highlights.json for images/highlights.
         return present
 
     def hl_save(s, write=True):

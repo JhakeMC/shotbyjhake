@@ -5,11 +5,10 @@ const SITE = {
   "logo": "images/logo.png",
   "favicon": "images/profile.png",
   "roles": [
-    "Portrait Photographer",
-    "Event Photographer",
-    "Street Photographer"
+    "Debut and pre-debut portraits",
+    "Events and SDE"
   ],
-  "tagline": "Capturing moments. Telling stories.",
+  "tagline": "Natural-light portraits and event coverage in Davao.",
   "email": "jhake.tgnnwork@gmail.com",
   "phone": "09919297864",
   "instagram": {
@@ -19,18 +18,13 @@ const SITE = {
   "facebook": "https://www.facebook.com/jhake.does.photography",
   "heroButtons": [
     {
-      "label": "See projects",
-      "url": "projects.html",
+      "label": "Book a shoot",
+      "url": "booking.html",
       "style": "primary"
     },
     {
-      "label": "See events",
-      "url": "events.html",
-      "style": "mint"
-    },
-    {
-      "label": "Bookings",
-      "url": "booking.html",
+      "label": "See projects",
+      "url": "projects.html",
       "style": "light"
     }
   ],
@@ -38,40 +32,73 @@ const SITE = {
     "projects": "Shoots and productions I have been part of.",
     "events": "Workshops and events I have shot or joined."
   },
+  "location": "Davao, Davao Region, Philippines",
+  "offer": {
+    "heading": "Debut and pre-debut portraits in Davao",
+    "text": "I am based in Davao and serve Davao City and the Davao Region. I photograph debut and pre-debut portraits, and I cover events with same-day edits.",
+    "priceNote": "Starting rates available on request.",
+    "process": [
+      {
+        "title": "Enquiry",
+        "text": "Send the booking form or message me with your date and what you have in mind."
+      },
+      {
+        "title": "Consultation",
+        "text": "We talk about the shoot, the location and the details that matter to you."
+      },
+      {
+        "title": "Shoot",
+        "text": "We meet on the agreed date and take the photos."
+      },
+      {
+        "title": "Delivery",
+        "text": "We agree on the handover before the shoot, and I send the edited photos after."
+      }
+    ]
+  },
+  "booking": {
+    "responseNote": "I usually reply within one business day."
+  },
+  "testimonials": [
+    {
+      "quote": "[ADD REAL TESTIMONIAL]",
+      "name": "[ADD CLIENT NAME]",
+      "detail": "[ADD SESSION OR EVENT]"
+    }
+  ],
   "hero": [
-    "images/highlights/JOY_IMG_0961.jpg",
-    "images/old-site/home-22.jpg",
-    "images/old-site/home-14.jpg"
+    "images/uploads/LovelyJoy/JOY_IMG_0937.jpg",
+    "images/uploads/LovelyJoy/JOY_IMG_1015.jpg",
+    "images/old-site/home-22.jpg"
   ],
   "highlights": [
-    "images/highlights/1000050156.jpg",
+    "images/uploads/LovelyJoy/JOY_IMG_0937.jpg",
+    "images/uploads/LovelyJoy/JOY_IMG_1015.jpg",
     "images/highlights/1000050165.jpg",
-    "images/highlights/1000050161.jpg",
-    "images/highlights/1000050157.jpg",
-    "images/highlights/1000050154.jpg",
-    "images/highlights/1000050170.jpg",
-    "images/highlights/1000050169.jpg",
-    "images/highlights/IMG_4113.JPG",
     "images/highlights/IMG_4112.JPG",
+    "images/uploads/LovelyJoy/JOY_IMG_1034.jpg",
+    "images/highlights/1000050161.jpg",
+    "images/old-site/home-31.jpg",
     "images/highlights/IMG_4138.JPG",
-    "images/highlights/IMG_4130.JPG",
-    "images/highlights/IMG_4150.JPG",
-    "images/highlights/1000050075.jpg",
-    "images/highlights/1000050069.jpg",
-    "images/highlights/1000050072.jpg",
-    "images/highlights/1000050078.jpg",
+    "images/highlights/IMG_0484.JPG",
+    "images/highlights/IMG_0617.JPG",
+    "images/highlights/IMG_0738.JPG",
+    "images/highlights/1000050157.jpg",
+    "images/old-site/home-22.jpg",
+    "images/uploads/LovelyJoy/JOY_IMG_0875.jpg",
     "images/highlights/1000050064.jpg",
-    "images/highlights/IMG_4337.JPG",
-    "images/highlights/IMG_4335.JPG",
-    "images/highlights/IMG_3435.JPG",
-    "images/highlights/IMG_3361.JPG",
-    "images/highlights/IMG_3305.JPG"
+    "images/uploads/LovelyJoy/JOY_IMG_0961.jpg",
+    "images/uploads/LovelyJoy/JOY_IMG_0959.jpg",
+    "images/old-site/home-29.jpg",
+    "images/highlights/IMG_0385.JPG",
+    "images/highlights/IMG_4113.JPG"
   ],
   "about": {
     "photo": "images/profile.png",
+    "photoAlt": "Jhake Togonon in a black cap and glasses",
     "heading": "My Background",
     "bio": [
-      "I’m a self-taught photographer currently freelancing jobs to help finance my studies. I’ve gotten my experience from events I joined or at open shows.",
+      "I’m a self-taught photographer based in Davao, currently freelancing jobs to help finance my studies. I’ve gotten my experience from events I joined or at open shows.",
       "Before photography, I had quite a programming background making Discord bots, then became a cyclist and now a marathoner. I do some reading here and there, and my favorite book is “Atomic Habits” by James Clear."
     ],
     "experience": [
@@ -124,31 +151,27 @@ const SITE = {
         "I am the pre-debut photographer. Capturing such a fleeting moment in one's beautiful journey in life is such a pleasure, from the first look to the last frame."
       ],
       "images": [
-        "images/uploads/LovelyJoy/JOY_IMG_0959.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_0937.jpg",
+        "images/uploads/LovelyJoy/JOY_IMG_0959.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_0961.jpg",
-        "images/uploads/LovelyJoy/JOY_IMG_0970.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_1015.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_1034.jpg",
-        "images/uploads/LovelyJoy/JOY_IMG_0859.jpg",
         "images/uploads/LovelyJoy/JOY_IMG_0875.jpg"
       ],
       "link": "https://shotbyjhake.s.gy/portfolio/gallery/lovelyjoy",
-      "linkLabel": "View full gallery"
+      "linkLabel": "Full gallery"
     },
     {
       "title": "Aliana@XVIII",
       "subtitle": "A full package deal with Northlight Productions for Aliana’s debut coverage.",
       "date": "2026-10-03",
       "text": [
-        "Aliana’s decade and eight debut celebration. A moment worth remembering, from the journey towards a bright future.",
+        "Aliana’s eighteenth birthday celebration. A moment worth remembering, from the journey towards a bright future.",
         "I am the SDE Editor for the whole event. It was a team collaboration with RZ Aperture and SignatureVisuals as Northlight Productions. We have captured a transitional moment in Aliana’s journey, the blooming of a bright future ahead, and a day worth remembering."
       ],
       "images": [
         "images/uploads/825271257_122121185739422311_5796447079906569441_n.jpg",
-        "images/uploads/835060361_122121182853422311_8726342660836106704_n.jpg",
-        "images/uploads/1000049457.jpg",
-        "images/uploads/1000049458.jpg"
+        "images/uploads/835060361_122121182853422311_8726342660836106704_n.jpg"
       ],
       "link": "",
       "linkLabel": ""
@@ -158,14 +181,10 @@ const SITE = {
       "subtitle": "A pre-debut photoshoot for a young gal’s special day.",
       "date": "2026-09-17",
       "text": [
-        "The day before legality. A day where Ellen shines brighter than ever, captured in a flash, leaning to a future with much more opportunities to offer.",
-        "I am the pre-debut photographer. Capturing such a fleeting moment in one’s beautiful journey in life is such a pleasure, taking in the time before entering legality."
+        "The day before she turns eighteen. A day where Ellen shines brighter than ever, captured in a flash, leaning to a future with much more opportunities to offer.",
+        "I am the pre-debut photographer. Capturing such a fleeting moment in one’s beautiful journey in life is such a pleasure, taking in the time before she turns eighteen."
       ],
       "images": [
-        "images/old-site/home-29.jpg",
-        "images/old-site/home-30.jpg",
-        "images/old-site/home-31.jpg",
-        "images/old-site/home-32.jpg",
         "images/old-site/home-33.jpg"
       ],
       "link": "",
@@ -177,10 +196,7 @@ const SITE = {
       "title": "Canon Wedding Masterclass: Capturing love through light, composition and film.",
       "subtitle": "Wedding photography and filmmaking skills with Canon Brand Ambassadors Kenneth Hao and Ian Celis.",
       "date": "2026-10-22",
-      "images": [
-        "images/uploads/1000049926.png",
-        "images/uploads/1000049927.png"
-      ],
+      "images": [],
       "sections": [
         {
           "title": "Part I: Portrait Session and Lighting with Kenneth Hao",
@@ -188,10 +204,7 @@ const SITE = {
             "Every love story deserves to be captured beautifully.",
             "A day of learning, creating, and seeing love through the lens."
           ],
-          "images": [
-            "images/uploads/1000049928.png",
-            "images/uploads/1000049930.png"
-          ]
+          "images": []
         },
         {
           "title": "Part II: Wedding Filmmaking with Ian Celis",
@@ -199,10 +212,7 @@ const SITE = {
             "Every love story has a story worth telling.",
             "In Part II of the Wedding Masterclass, filmmaker Ian Celis guided participants through the art of wedding filmmaking, exploring creative techniques to capture authentic emotions, beautiful moments, and unforgettable love stories in motion."
           ],
-          "images": [
-            "images/uploads/1000049931.png",
-            "images/uploads/1000049932.png"
-          ]
+          "images": []
         }
       ],
       "text": [],

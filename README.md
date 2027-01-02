@@ -24,7 +24,7 @@ Pillow draws the photo previews, and tkinterdnd2 makes dropping files from Explo
 ## Photo sizes: why it loads fast now
 Your photos are big: the 22 wall photos alone are 154 MB. Pages never download those unless you click one. `make_web_photos.py` writes two smaller versions of every photo into `images/web/` (900px and 1600px wide, quality 84), and the page tells each device to pick the lightest one that still looks sharp. On a phone the wall is now about **1.6 MB instead of 154 MB**, and the project galleries about 3 MB instead of 274 MB.
 
-Your originals in `images/highlights/`, `images/uploads/` and `images/old-site/` are never modified, and clicking a photo in the viewer still opens the full-resolution file.
+Your originals in `images/highlights/`, `images/uploads/` and `images/old-site/` are never modified. Clicking a photo in the viewer opens the 1600px web copy, not the full-resolution original, so the page stays fast and light.
 
 After adding photos, run it once (or let the GitHub Action do it on push):
 ```
@@ -34,11 +34,11 @@ python make_web_photos.py
 Do not edit `images/web/` by hand: it is rebuilt from your originals.
 
 ## Highlights (the photo wall on the home page)
-The wall is the photos inside `images/highlights/`. `highlights.json` lists them in the order they appear, with each photo's pixel size so the wall can be laid out before the photos download. `.github/highlights_manifest.py` rebuilds that file, sorting by the newest date in each photo's metadata (the shot date, or the date the edited file was saved), so the newest is always first.
+The home wall publishes the photos listed in `content.js` -> `highlights`, in that order. The current edit is 20 photos. Files stay in `images/` as before; removing a path from that list only takes the photo off the published wall.
 
-To arrange the wall by hand, use the editor's **Highlights** tab: drag the tiles into the order you want and save. That order is stored in `images/highlights/layout.json`, and the script respects it. A photo that is not in that file yet still jumps to the top, newest first. The **Automatic (newest first)** button forgets the hand order and goes back to sorting by date.
+`images/highlights/highlights.json` and `layout.json` still describe the files inside `images/highlights/`. The desktop editor's **Highlights** tab reads and rearranges that folder. Saving the editor no longer rewrites `content.js` -> `highlights`, so the curated wall list is kept. To put a newly added photo on the home wall, add its path to `content.js` -> `highlights`, and add its pixel size and alt text to the `IMG` map in `app.js`.
 
-The GitHub Action in `.github/workflows/highlights.yml` re-runs the script whenever anything under `images/` changes, and commits both the new list and the new web-sized copies.
+The GitHub Action in `.github/workflows/highlights.yml` re-runs the manifest script whenever anything under `images/` changes, and commits both the new list and the new web-sized copies.
 
 ## Get your photos back from the old Google Site (run once)
 Double-click `import_old_site_photos.py`. It downloads the photos into `images/old-site/` and fills the home highlights, projects and events.
@@ -46,11 +46,11 @@ Double-click `import_old_site_photos.py`. It downloads the photos into `images/o
 ## Bookings
 `booking.html` has the booking form and the availability calendar. The calendar reads `bookings.json`: every entry there is a day marked as booked, so add a booking when you confirm one. The editor's **Bookings** tab edits that file directly: press "+ Add", set the date, and the day is blocked. Set the status to `cancelled` to open the day again.
 
-A static site cannot write to `bookings.json` by itself, so a request is not added automatically: the client fills the form, and the page gives them a ready-made email to you plus keeps the request saved on their device. Booking details in `bookings.json` are public, so put dates in it rather than your clients' personal details.
+A static site cannot write to `bookings.json` by itself, so a request is not added automatically: the client fills the form, and you confirm the date and add it to `bookings.json`. Booking details in `bookings.json` are public, so put dates in it rather than your clients' personal details.
+
+To receive requests automatically, paste a form service URL (Formspree, Web3Forms, Basin, or a serverless function that accepts a JSON POST) into `BOOKING_ENDPOINT` at the top of `booking.js`. With an endpoint set, the form sends the request and reports success or failure honestly. With `BOOKING_ENDPOINT` empty, the form says online booking is being configured and offers a ready-made email instead; it does not pretend the request was sent.
 
 The booking page also offers other ways in: call or text, an Instagram DM, and a message to the Facebook page. Those read from the phone, Instagram and Facebook fields on the editor's **Site** tab.
-
-If you later want requests to land in a form service automatically (Formspree and similar accept a JSON POST), put its URL in `data-endpoint` on the form, in `app.js`.
 
 ## Light and dark
 The site follows the visitor's device colour scheme on a first visit, and the small sun/moon button beside the logo overrides it and remembers the choice.
