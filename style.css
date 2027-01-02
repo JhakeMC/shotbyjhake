@@ -247,6 +247,7 @@ a{color:inherit}
 .form [aria-invalid="true"]{border-color:var(--red);background:rgba(237,32,36,.07)}
 .form .btns{margin-top:.4rem;align-items:flex-start}
 button.btn{cursor:pointer;font-family:inherit;font-size:1rem}
+.btn:disabled{opacity:.65;cursor:progress;transform:none}
 .err{font-size:.9rem;font-weight:600;line-height:1.4;color:var(--red-d);margin-top:.35rem}
 .err:empty{display:none}
 .done{padding:1.7rem;border-radius:26px;background:var(--surface);border:1px solid var(--glass-line);box-shadow:var(--shadow)}

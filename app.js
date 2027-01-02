@@ -97,17 +97,17 @@
 
   const messenger = String(S.facebook || "").replace(/^https?:\/\/(www\.)?facebook\.com\//, "https://m.me/").replace(/\/$/, "");
   const booking = () => `<section class="phead"><div class="wrap"><h1>Book a shoot</h1><p>Pick an open date and tell me what you have in mind. I reply by email to confirm.</p></div></section>
-  <section class="sec"><div class="wrap"><form class="form glass" id="bookingForm" data-endpoint="" novalidate>
-    <div class="full"><label for="bk-name">Your name <span aria-hidden="true">*</span></label><input id="bk-name" name="name" type="text" autocomplete="name" required><p class="err" id="bk-name-err"></p></div>
-    <div><label for="bk-email">Email <span aria-hidden="true">*</span></label><input id="bk-email" name="email" type="email" autocomplete="email" required><p class="err" id="bk-email-err"></p></div>
+  <section class="sec"><div class="wrap"><form class="form glass" id="bookingForm" novalidate>
+    <div class="full"><label for="bk-name">Your name <span aria-hidden="true">*</span></label><input id="bk-name" name="name" type="text" autocomplete="name" required aria-describedby="bk-name-err"><p class="err" id="bk-name-err"></p></div>
+    <div><label for="bk-email">Email <span aria-hidden="true">*</span></label><input id="bk-email" name="email" type="email" autocomplete="email" required aria-describedby="bk-email-err"><p class="err" id="bk-email-err"></p></div>
     <div><label for="bk-phone">Phone (optional)</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel"></div>
-    <div><label for="bk-date">Date <span aria-hidden="true">*</span></label><input id="bk-date" name="date" type="date" required><p class="err" id="bk-date-err"></p></div>
-    <div><label for="bk-type">Shoot type</label><select id="bk-type" name="type"><option>Portrait</option><option>Event</option><option>Wedding</option><option>Street / other</option></select></div>
+    <div><label for="bk-date">Date <span aria-hidden="true">*</span></label><input id="bk-date" name="date" type="date" required aria-describedby="bk-date-err"><p class="err" id="bk-date-err"></p></div>
+    <div><label for="bk-type">Shoot type</label><select id="bk-type" name="type"><option>Debut or pre-debut portrait</option><option>Portrait</option><option>Event</option><option>Wedding</option><option>Other</option></select></div>
     <div class="full"><label for="bk-location">Location</label><input id="bk-location" name="location" type="text" autocomplete="address-level2"></div>
     <div class="full"><label for="bk-notes">Details</label><textarea id="bk-notes" name="notes" rows="4" placeholder="Hours, number of people, mood, pegs..."></textarea></div>
     <div class="full btns"><button class="btn" type="submit">Request this date</button></div>
     <p class="err full" id="bk-form-err" aria-live="polite"></p>
-    <div class="full" id="bk-done" hidden></div>
+    <div class="full" id="bk-done" role="status" aria-live="polite" tabindex="-1" hidden></div>
   </form></div></section>
   <section class="sec"><div class="wrap"><div class="talk glass">
     <h2>Prefer to talk?</h2>
