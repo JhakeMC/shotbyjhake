@@ -3,11 +3,34 @@
   const S = SITE, page = document.body.dataset.page;
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const norm = i => typeof i === "string" ? { src: i, alt: "" } : i;
-  const ALT = {
-    "images/uploads/LovelyJoy/JOY_IMG_0959.jpg": "Lovely Joy in a pink floral gown standing on a white garden swing in the woods",
-    "images/highlights/JOY_IMG_0961.jpg": "Lovely Joy in a pink floral gown on a white garden swing"
+  /* Published photos: pixel size (for layout before download) and visible-content alt text. */
+  const IMG = {
+    "images/uploads/LovelyJoy/JOY_IMG_0937.jpg": { w: 5184, h: 3456, alt: "A young woman in a pink floral off-shoulder gown sits by a fallen log in the woods, holding a small bouquet." },
+    "images/uploads/LovelyJoy/JOY_IMG_1015.jpg": { w: 3456, h: 5184, alt: "A young woman in a black sleeveless dress leans on the door of a mint-green vintage van on a tree-lined road." },
+    "images/highlights/1000050165.jpg": { w: 3456, h: 5184, alt: "A young woman in a white sleeveless top and grey trousers sits on a stool outside a shopfront." },
+    "images/highlights/IMG_4112.JPG": { w: 4608, h: 3456, alt: "Close wedding portrait of a couple in profile, one wearing a veil, against a warm tan backdrop." },
+    "images/uploads/LovelyJoy/JOY_IMG_1034.jpg": { w: 5184, h: 3456, alt: "A young woman in a white off-shoulder dress with a black belt sits on a wooden garden bench." },
+    "images/highlights/1000050161.jpg": { w: 3456, h: 5184, alt: "A young woman in a white sleeveless top and grey trousers stands on an outdoor metal staircase." },
+    "images/old-site/home-31.jpg": { w: 1536, h: 1917, alt: "A young woman in a white lace dress leans against a tree trunk, holding a dark book." },
+    "images/highlights/IMG_4138.JPG": { w: 3456, h: 5184, alt: "A bride in a white lace gown and veil holds a red rose bouquet in a garden." },
+    "images/highlights/IMG_0484.JPG": { w: 3456, h: 5184, alt: "A pageant contestant in a silver-white beaded gown and long white gloves poses on a dark stage." },
+    "images/highlights/IMG_0617.JPG": { w: 5184, h: 2912, alt: "Four pageant contestants in matching green gowns and white gloves stand on a stage with gold lights." },
+    "images/highlights/IMG_0738.JPG": { w: 5184, h: 2912, alt: "Two pageant contestants in green gowns and white gloves pose together under warm gold lights." },
+    "images/highlights/1000050157.jpg": { w: 3456, h: 5184, alt: "A young woman in a white sleeveless top and grey trousers leans on a metal railing, smiling." },
+    "images/old-site/home-22.jpg": { w: 1309, h: 2048, alt: "A bride in a white off-shoulder wedding gown holds a red bouquet in front of a garden pavilion." },
+    "images/uploads/LovelyJoy/JOY_IMG_0875.jpg": { w: 3456, h: 5184, alt: "A young woman in a pink floral gown holds a bouquet among tall trees." },
+    "images/highlights/1000050064.jpg": { w: 5184, h: 3456, alt: "A young woman in a red and blue costume with a red hair bow reaches up toward the sun." },
+    "images/uploads/LovelyJoy/JOY_IMG_0961.jpg": { w: 3456, h: 5184, alt: "A young woman in a pink floral gown sits on a white garden swing among trees." },
+    "images/uploads/LovelyJoy/JOY_IMG_0959.jpg": { w: 5184, h: 3456, alt: "A young woman in a pink floral gown stands on a white garden swing in the woods." },
+    "images/old-site/home-29.jpg": { w: 2000, h: 1504, alt: "A young woman in a white dress sits on the grass with white flowers, looking down." },
+    "images/highlights/IMG_0385.JPG": { w: 3456, h: 5184, alt: "A performer in a colorful red and yellow costume with a tall headdress stands on a dark stage." },
+    "images/highlights/IMG_4113.JPG": { w: 3456, h: 5184, alt: "Close portrait of a couple in wedding attire, the bride in a veil, against a dark background." },
+    "images/uploads/825271257_122121185739422311_5796447079906569441_n.jpg": { w: 1664, h: 1138, alt: "A debutante in a red ball gown stands on a decorated stage with a glowing 18 sign." },
+    "images/uploads/835060361_122121182853422311_8726342660836106704_n.jpg": { w: 1643, h: 1184, alt: "A young woman in a red off-shoulder gown sits in an ornate chair surrounded by flowers." },
+    "images/old-site/home-33.jpg": { w: 2000, h: 1261, alt: "A young woman in a white dress lies on the grass, holding a blue book." }
   };
-  const altOf = i => { const { src, alt } = norm(i); return alt || ALT[src] || ""; };
+  const infoOf = i => { const { src, alt } = norm(i); const m = IMG[src] || {}; return { src, alt: alt || m.alt || "", w: m.w || 0, h: m.h || 0 }; };
+  const altOf = i => infoOf(i).alt;
   const fmt = d => { if (/^\d{4}-\d{2}$/.test(d || "")) { const m = new Date(d + "-01T00:00:00"); return isNaN(m) ? esc(d) : m.toLocaleDateString("en-US", { year: "numeric", month: "long" }); } const t = new Date(d + "T00:00:00"); return isNaN(t) ? esc(d || "") : t.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); };
   const newest = a => [...(a || [])].sort((x, y) => String(y.date).localeCompare(String(x.date)));
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -28,7 +51,12 @@
     : "";
   const srcsetOf = src => { const small = webCopy(src, 900); return small ? `${small} 900w, ${webCopy(src, 1600)} 1600w` : ""; };
   const imgAttrs = (src, sizes) => { const set = srcsetOf(src); return set ? ` srcset="${esc(set)}" sizes="${esc(sizes)}"` : ""; };
-  const pic = (i, g, fallback, sizes = SIZES.gallery) => { const { src } = norm(i); return `<button class="ph" data-g="${g}" data-src="${esc(src)}" aria-label="View photo larger"><img src="${esc(src)}"${imgAttrs(src, sizes)} alt="${esc(altOf(i) || fallback || S.brand + " photo")}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`; };
+  const pic = (i, g, fallback, sizes = SIZES.gallery) => {
+    const { src, alt, w, h } = infoOf(i);
+    const text = alt || fallback || S.brand + " photo";
+    const ratio = w > 0 && h > 0 ? ` data-ratio="${(w / h).toFixed(4)}"` : "";
+    return `<button class="ph" data-g="${g}" data-src="${esc(src)}"${ratio} aria-label="${esc("View photo larger" + (text ? ": " + text : ""))}"><img src="${esc(src)}"${imgAttrs(src, sizes)}${w ? ` width="${w}" height="${h}"` : ""} alt="${esc(text)}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.closest('.ph').hidden=true}"></button>`;
+  };
   const gallery = (a, g, f) => (a && a.length) ? `<div class="masonry">${a.map(i => pic(i, g, f)).join("")}</div>` : "";
   const cover = it => norm((it.images && it.images[0]) || (it.sections && (it.sections.find(s => s.images && s.images[0]) || {}).images?.[0]) || "");
   const tel = String(S.phone || "").replace(/^0/, "+63");
@@ -52,19 +80,24 @@
     <small>© ${new Date().getFullYear()} ${esc(S.brand)}. ${esc(S.tagline)}</small></div></footer>`;
 
   const home = () => {
-    const lp = newest(S.projects)[0], le = newest(S.events)[0];
-    const feat = (it, kind, h, cls) => it ? `<a class="feat ${cls}" href="${h}#${slug(it.title)}">${cover(it).src ? `<img src="${esc(cover(it).src)}"${imgAttrs(cover(it).src, SIZES.feat)} alt="" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">` : ""}<div><small>Latest ${kind}, ${fmt(it.date)}</small><h3>${esc(it.title)}</h3><p>${esc(it.subtitle || "")}</p></div></a>` : "";
+    const ps = newest(S.projects), lp = ps[0], lp2 = ps[1];
+    const feat = (it, label, h, cls) => {
+      if (!it) return "";
+      const c = infoOf(cover(it));
+      const im = c.src ? `<img src="${esc(c.src)}"${imgAttrs(c.src, SIZES.feat)}${c.w ? ` width="${c.w}" height="${c.h}"` : ""} alt="${esc(c.alt)}" loading="lazy" decoding="async" onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">` : "";
+      return `<a class="feat ${cls}" href="${h}#${slug(it.title)}">${im}<div><small>${esc(label)}, ${fmt(it.date)}</small><h3>${esc(it.title)}</h3><p>${esc(it.subtitle || "")}</p></div></a>`;
+    };
     const run = [...S.roles, ...S.roles].map(r => `<span>${esc(r)}</span>`).join("");
     const hero = (S.hero && S.hero.length ? S.hero : S.highlights || []).slice(0, 3);
     return `<section class="hero"><div class="wrap">
       <div><h1>${esc(S.name)}</h1><p class="lede">${esc(S.tagline)}</p>
       <div class="roles">${S.roles.map(r => `<span>${esc(r)}</span>`).join("")}</div>
       <div class="btns">${(S.heroButtons || []).map(btn).join("")}</div></div>
-      ${hero.length ? `<div class="collage${hero.length < 2 ? " solo" : ""}">${hero.map((s, i) => `<img class="c${i}" src="${esc(norm(s).src)}"${imgAttrs(norm(s).src, SIZES.hero)} alt="${esc(altOf(s))}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""} onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">`).join("")}</div>` : ""}
+      ${hero.length ? `<div class="collage${hero.length < 2 ? " solo" : ""}">${hero.map((s, i) => { const h = infoOf(s); return `<img class="c${i}" src="${esc(h.src)}"${imgAttrs(h.src, SIZES.hero)}${h.w ? ` width="${h.w}" height="${h.h}"` : ""} alt="${esc(h.alt)}" decoding="async"${i === 0 ? ' fetchpriority="high"' : ""} onerror="if(this.srcset){this.removeAttribute('srcset');this.removeAttribute('sizes')}else{this.remove()}">`; }).join("")}</div>` : ""}
     </div></section>
     <div class="marquee" aria-hidden="true"><div>${run}${run}</div></div>
-    <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl", "", SIZES.wall)).join("")}</div></div></section>
-    ${lp || le ? `<section class="sec latest"><div class="wrap"><h2>Latest work</h2><div class="feats">${feat(lp, "project", "projects.html", "p")}${feat(le, "event", "events.html", "e")}</div></div></section>` : ""}`;
+    ${lp ? `<section class="sec latest"><div class="wrap"><h2>Latest work</h2><div class="feats">${feat(lp, "Latest project", "projects.html", "p")}${feat(lp2, "Project", "projects.html", "p")}</div></div></section>` : ""}
+    <section class="sec"><div class="wrap"><h2>Highlights</h2><div class="wall" id="hlWall">${(S.highlights || []).map(i => pic(i, "hl", "", SIZES.wall)).join("")}</div></div></section>`;
   };
 
   const about = () => {
@@ -169,8 +202,8 @@
     sync();
   }
 
-  /* Highlights: photos from images/highlights/, newest first, in Pinterest-style columns.
-     Highlights.json records each photo's size, so the wall can be placed before images load. */
+  /* Highlights: the curated wall from content.js. Each photo's pixel size is in IMG,
+     so the wall can be placed in columns before the images load. */
   if (page === "home") {
     const wall = document.getElementById("hlWall");
     const layoutWall = () => {
@@ -197,20 +230,7 @@
       wall.classList.add("pins");
     };
     if (wall) {
-      fetch("images/highlights/highlights.json", { cache: "no-store" })
-        .then(r => r.ok ? r.json() : null)
-        .then(list => {
-          if (!Array.isArray(list) || !list.length) return;
-          const items = list.map(e => typeof e === "string" ? { file: e } : (e || {}));
-          wall.innerHTML = items.filter(it => it.file).map(it => pic({ src: "images/highlights/" + it.file, alt: it.alt || "" }, "hl", "", SIZES.wall)).join("");
-          [...wall.children].forEach((el, i) => {
-            const it = items[i] || {};
-            if (it.w > 0 && it.h > 0) el.dataset.ratio = (it.w / it.h).toFixed(4);
-          });
-          fadePhotos(wall);
-          layoutWall();
-        })
-        .catch(() => { /* keep the plain list from content.js */ });
+      layoutWall();
       let resizeTimer = 0;
       addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layoutWall, 150); });
     }
